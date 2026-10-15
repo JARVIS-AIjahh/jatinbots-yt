@@ -1,0 +1,727 @@
+[
+ {
+  "q": {
+   "en": "What is the capital of Australia?",
+   "hi": "ऑस्ट्रेलिया की राजधानी क्या है?"
+  },
+  "opts": {
+   "en": [
+    "Sydney",
+    "Melbourne",
+    "Canberra",
+    "Perth"
+   ],
+   "hi": [
+    "सिडनी",
+    "मेलबर्न",
+    "कैनबरा",
+    "पर्थ"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Canberra was chosen as a compromise between Sydney and Melbourne.",
+   "hi": "सिडनी और मेलबर्न के बीच समझौते के तौर पर कैनबरा को चुना गया था।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which planet is known as the Red Planet?",
+   "hi": "किस ग्रह को लाल ग्रह कहा जाता है?"
+  },
+  "opts": {
+   "en": [
+    "Venus",
+    "Mars",
+    "Jupiter",
+    "Mercury"
+   ],
+   "hi": [
+    "शुक्र",
+    "मंगल",
+    "बृहस्पति",
+    "बुध"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Mars looks red because of iron oxide on its surface.",
+   "hi": "मंगल की सतह पर आयरन ऑक्साइड होने से वह लाल दिखता है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Who wrote the Indian national anthem?",
+   "hi": "भारत का राष्ट्रगान किसने लिखा?"
+  },
+  "opts": {
+   "en": [
+    "Bankim Chandra Chatterjee",
+    "Rabindranath Tagore",
+    "Sarojini Naidu",
+    "Subramania Bharati"
+   ],
+   "hi": [
+    "बंकिम चंद्र चटर्जी",
+    "रवींद्रनाथ टैगोर",
+    "सरोजिनी नायडू",
+    "सुब्रमण्यम भारती"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Jana Gana Mana was adopted as the national anthem in 1950.",
+   "hi": "जन गण मन को 1950 में राष्ट्रगान के रूप में अपनाया गया।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which is the longest river in India?",
+   "hi": "भारत की सबसे लंबी नदी कौन सी है?"
+  },
+  "opts": {
+   "en": [
+    "Yamuna",
+    "Godavari",
+    "Brahmaputra",
+    "Ganga"
+   ],
+   "hi": [
+    "यमुना",
+    "गोदावरी",
+    "ब्रह्मपुत्र",
+    "गंगा"
+   ]
+  },
+  "correct": 3,
+  "fact": {
+   "en": "The Ganga is about 2,525 km long and is India's longest river.",
+   "hi": "गंगा लगभग 2,525 किमी लंबी है और भारत की सबसे लंबी नदी है।"
+  }
+ },
+ {
+  "q": {
+   "en": "How many states are there in India?",
+   "hi": "भारत में कितने राज्य हैं?"
+  },
+  "opts": {
+   "en": [
+    "26",
+    "28",
+    "29",
+    "30"
+   ],
+   "hi": [
+    "26",
+    "28",
+    "29",
+    "30"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "India has 28 states and 8 union territories.",
+   "hi": "भारत में 28 राज्य और 8 केंद्र शासित प्रदेश हैं।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which gas do plants absorb from the air?",
+   "hi": "पौधे हवा से कौन सी गैस लेते हैं?"
+  },
+  "opts": {
+   "en": [
+    "Oxygen",
+    "Nitrogen",
+    "Carbon dioxide",
+    "Hydrogen"
+   ],
+   "hi": [
+    "ऑक्सीजन",
+    "नाइट्रोजन",
+    "कार्बन डाइऑक्साइड",
+    "हाइड्रोजन"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Plants use carbon dioxide in photosynthesis to make food.",
+   "hi": "पौधे प्रकाश संश्लेषण में कार्बन डाइऑक्साइड से भोजन बनाते हैं।"
+  }
+ },
+ {
+  "q": {
+   "en": "Who is known as the Father of the Nation in India?",
+   "hi": "भारत में राष्ट्रपिता किसे कहा जाता है?"
+  },
+  "opts": {
+   "en": [
+    "Jawaharlal Nehru",
+    "Mahatma Gandhi",
+    "Sardar Patel",
+    "Subhas Chandra Bose"
+   ],
+   "hi": [
+    "जवाहरलाल नेहरू",
+    "महात्मा गांधी",
+    "सरदार पटेल",
+    "सुभाष चंद्र बोस"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Gandhi was born on 2 October 1869 in Porbandar.",
+   "hi": "गांधीजी का जन्म 2 अक्टूबर 1869 को पोरबंदर में हुआ था।"
+  }
+ },
+ {
+  "q": {
+   "en": "What is the largest ocean on Earth?",
+   "hi": "पृथ्वी का सबसे बड़ा महासागर कौन सा है?"
+  },
+  "opts": {
+   "en": [
+    "Atlantic",
+    "Indian",
+    "Arctic",
+    "Pacific"
+   ],
+   "hi": [
+    "अटलांटिक",
+    "हिंद",
+    "आर्कटिक",
+    "प्रशांत"
+   ]
+  },
+  "correct": 3,
+  "fact": {
+   "en": "The Pacific Ocean covers about one third of Earth's surface.",
+   "hi": "प्रशांत महासागर पृथ्वी की लगभग एक तिहाई सतह को ढकता है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which element has the chemical symbol Au?",
+   "hi": "किस तत्व का रासायनिक प्रतीक Au है?"
+  },
+  "opts": {
+   "en": [
+    "Silver",
+    "Gold",
+    "Aluminium",
+    "Argon"
+   ],
+   "hi": [
+    "चांदी",
+    "सोना",
+    "एल्युमिनियम",
+    "आर्गन"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Au comes from the Latin word aurum, meaning gold.",
+   "hi": "Au लैटिन शब्द ऑरम से आया है, जिसका अर्थ सोना है।"
+  }
+ },
+ {
+  "q": {
+   "en": "In which year did India gain independence?",
+   "hi": "भारत को किस वर्ष आज़ादी मिली?"
+  },
+  "opts": {
+   "en": [
+    "1942",
+    "1945",
+    "1947",
+    "1950"
+   ],
+   "hi": [
+    "1942",
+    "1945",
+    "1947",
+    "1950"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "India became independent on 15 August 1947.",
+   "hi": "भारत 15 अगस्त 1947 को आज़ाद हुआ।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which is the smallest continent by area?",
+   "hi": "क्षेत्रफल में सबसे छोटा महाद्वीप कौन सा है?"
+  },
+  "opts": {
+   "en": [
+    "Europe",
+    "Australia",
+    "Antarctica",
+    "South America"
+   ],
+   "hi": [
+    "यूरोप",
+    "ऑस्ट्रेलिया",
+    "अंटार्कटिका",
+    "दक्षिण अमेरिका"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Australia is the smallest continent by land area.",
+   "hi": "भूमि क्षेत्रफल में ऑस्ट्रेलिया सबसे छोटा महाद्वीप है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Who invented the telephone?",
+   "hi": "टेलीफोन का आविष्कार किसने किया?"
+  },
+  "opts": {
+   "en": [
+    "Thomas Edison",
+    "Alexander Graham Bell",
+    "Nikola Tesla",
+    "Marconi"
+   ],
+   "hi": [
+    "थॉमस एडिसन",
+    "अलेक्जेंडर ग्राहम बेल",
+    "निकोला टेस्ला",
+    "मार्कोनी"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Bell received the first US telephone patent in 1876.",
+   "hi": "बेल को 1876 में टेलीफोन का पहला अमेरिकी पेटेंट मिला।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which is the national flower of India?",
+   "hi": "भारत का राष्ट्रीय फूल कौन सा है?"
+  },
+  "opts": {
+   "en": [
+    "Rose",
+    "Lotus",
+    "Marigold",
+    "Jasmine"
+   ],
+   "hi": [
+    "गुलाब",
+    "कमल",
+    "गेंदा",
+    "चमेली"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "The lotus symbolises purity and is India's national flower.",
+   "hi": "कमल पवित्रता का प्रतीक है और भारत का राष्ट्रीय फूल है।"
+  }
+ },
+ {
+  "q": {
+   "en": "How many days are there in a leap year?",
+   "hi": "लीप वर्ष में कितने दिन होते हैं?"
+  },
+  "opts": {
+   "en": [
+    "364",
+    "365",
+    "366",
+    "367"
+   ],
+   "hi": [
+    "364",
+    "365",
+    "366",
+    "367"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "A leap year adds 29 February, so it has 366 days.",
+   "hi": "लीप वर्ष में 29 फरवरी जुड़ती है, इसलिए 366 दिन होते हैं।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which organ pumps blood in the human body?",
+   "hi": "मानव शरीर में रक्त को कौन सा अंग पंप करता है?"
+  },
+  "opts": {
+   "en": [
+    "Liver",
+    "Lungs",
+    "Heart",
+    "Kidney"
+   ],
+   "hi": [
+    "यकृत",
+    "फेफड़े",
+    "हृदय",
+    "गुर्दा"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "The heart beats about 100,000 times a day.",
+   "hi": "हृदय दिन में लगभग 1,00,000 बार धड़कता है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which city is called the Pink City of India?",
+   "hi": "भारत का गुलाबी शहर किसे कहा जाता है?"
+  },
+  "opts": {
+   "en": [
+    "Jodhpur",
+    "Udaipur",
+    "Jaipur",
+    "Bikaner"
+   ],
+   "hi": [
+    "जोधपुर",
+    "उदयपुर",
+    "जयपुर",
+    "बीकानेर"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Jaipur's old city was painted pink in 1876 to welcome a royal guest.",
+   "hi": "1876 में एक शाही मेहमान के स्वागत में जयपुर का पुराना शहर गुलाबी रंगा गया था।"
+  }
+ },
+ {
+  "q": {
+   "en": "What is the speed of light, roughly?",
+   "hi": "प्रकाश की गति लगभग कितनी है?"
+  },
+  "opts": {
+   "en": [
+    "3 lakh km/s",
+    "30,000 km/s",
+    "3,000 km/s",
+    "3 crore km/s"
+   ],
+   "hi": [
+    "3 लाख किमी/सेकंड",
+    "30,000 किमी/सेकंड",
+    "3,000 किमी/सेकंड",
+    "3 करोड़ किमी/सेकंड"
+   ]
+  },
+  "correct": 0,
+  "fact": {
+   "en": "Light travels about 300,000 km every second.",
+   "hi": "प्रकाश हर सेकंड लगभग 3,00,000 किमी चलता है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which is the largest mammal?",
+   "hi": "सबसे बड़ा स्तनधारी कौन सा है?"
+  },
+  "opts": {
+   "en": [
+    "African elephant",
+    "Blue whale",
+    "Giraffe",
+    "Hippopotamus"
+   ],
+   "hi": [
+    "अफ्रीकी हाथी",
+    "ब्लू व्हेल",
+    "जिराफ",
+    "दरियाई घोड़ा"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "A blue whale can grow longer than 25 metres.",
+   "hi": "ब्लू व्हेल 25 मीटर से भी लंबी हो सकती है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Who was the first Prime Minister of India?",
+   "hi": "भारत के पहले प्रधानमंत्री कौन थे?"
+  },
+  "opts": {
+   "en": [
+    "Sardar Patel",
+    "Jawaharlal Nehru",
+    "Lal Bahadur Shastri",
+    "Rajendra Prasad"
+   ],
+   "hi": [
+    "सरदार पटेल",
+    "जवाहरलाल नेहरू",
+    "लाल बहादुर शास्त्री",
+    "राजेंद्र प्रसाद"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Nehru served as Prime Minister from 1947 to 1964.",
+   "hi": "नेहरू 1947 से 1964 तक प्रधानमंत्री रहे।"
+  }
+ },
+ {
+  "q": {
+   "en": "What is H2O commonly known as?",
+   "hi": "H2O को आमतौर पर क्या कहते हैं?"
+  },
+  "opts": {
+   "en": [
+    "Salt",
+    "Water",
+    "Hydrogen peroxide",
+    "Acid"
+   ],
+   "hi": [
+    "नमक",
+    "पानी",
+    "हाइड्रोजन पेरॉक्साइड",
+    "अम्ल"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Each water molecule has two hydrogen atoms and one oxygen atom.",
+   "hi": "पानी के हर अणु में दो हाइड्रोजन और एक ऑक्सीजन परमाणु होता है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which is the highest mountain peak in the world?",
+   "hi": "दुनिया की सबसे ऊँची पर्वत चोटी कौन सी है?"
+  },
+  "opts": {
+   "en": [
+    "K2",
+    "Kangchenjunga",
+    "Mount Everest",
+    "Lhotse"
+   ],
+   "hi": [
+    "के2",
+    "कंचनजंगा",
+    "माउंट एवरेस्ट",
+    "ल्होत्से"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Mount Everest stands about 8,849 metres above sea level.",
+   "hi": "माउंट एवरेस्ट समुद्र तल से लगभग 8,849 मीटर ऊँचा है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which vitamin do we get from sunlight?",
+   "hi": "हमें सूर्य की रोशनी से कौन सा विटामिन मिलता है?"
+  },
+  "opts": {
+   "en": [
+    "Vitamin A",
+    "Vitamin B12",
+    "Vitamin C",
+    "Vitamin D"
+   ],
+   "hi": [
+    "विटामिन A",
+    "विटामिन B12",
+    "विटामिन C",
+    "विटामिन D"
+   ]
+  },
+  "correct": 3,
+  "fact": {
+   "en": "Skin makes vitamin D when exposed to sunlight.",
+   "hi": "धूप लगने पर त्वचा विटामिन D बनाती है।"
+  }
+ },
+ {
+  "q": {
+   "en": "What is the currency of Japan?",
+   "hi": "जापान की मुद्रा क्या है?"
+  },
+  "opts": {
+   "en": [
+    "Yuan",
+    "Won",
+    "Yen",
+    "Ringgit"
+   ],
+   "hi": [
+    "युआन",
+    "वॉन",
+    "येन",
+    "रिंगिट"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "The yen has been Japan's currency since 1871.",
+   "hi": "येन 1871 से जापान की मुद्रा है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which Indian city is known as the City of Joy?",
+   "hi": "भारत के किस शहर को सिटी ऑफ जॉय कहा जाता है?"
+  },
+  "opts": {
+   "en": [
+    "Mumbai",
+    "Chennai",
+    "Kolkata",
+    "Delhi"
+   ],
+   "hi": [
+    "मुंबई",
+    "चेन्नई",
+    "कोलकाता",
+    "दिल्ली"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Kolkata earned the nickname City of Joy for its culture and spirit.",
+   "hi": "अपनी संस्कृति के कारण कोलकाता को सिटी ऑफ जॉय कहा जाता है।"
+  }
+ },
+ {
+  "q": {
+   "en": "How many players are on a cricket team on the field?",
+   "hi": "क्रिकेट टीम के कितने खिलाड़ी मैदान पर खेलते हैं?"
+  },
+  "opts": {
+   "en": [
+    "9",
+    "10",
+    "11",
+    "12"
+   ],
+   "hi": [
+    "9",
+    "10",
+    "11",
+    "12"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Each cricket side plays with 11 players.",
+   "hi": "क्रिकेट की हर टीम में 11 खिलाड़ी होते हैं।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which gas makes up most of Earth's atmosphere?",
+   "hi": "पृथ्वी के वायुमंडल में सबसे ज़्यादा कौन सी गैस है?"
+  },
+  "opts": {
+   "en": [
+    "Oxygen",
+    "Nitrogen",
+    "Argon",
+    "Carbon dioxide"
+   ],
+   "hi": [
+    "ऑक्सीजन",
+    "नाइट्रोजन",
+    "आर्गन",
+    "कार्बन डाइऑक्साइड"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Nitrogen makes up about 78 percent of the air.",
+   "hi": "हवा में लगभग 78 प्रतिशत नाइट्रोजन है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Who painted the Mona Lisa?",
+   "hi": "मोना लिसा की पेंटिंग किसने बनाई?"
+  },
+  "opts": {
+   "en": [
+    "Michelangelo",
+    "Leonardo da Vinci",
+    "Picasso",
+    "Van Gogh"
+   ],
+   "hi": [
+    "माइकल एंजेलो",
+    "लियोनार्डो दा विंची",
+    "पिकासो",
+    "वान गॉग"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "The Mona Lisa hangs in the Louvre Museum in Paris.",
+   "hi": "मोना लिसा पेरिस के लूव्र संग्रहालय में है।"
+  }
+ },
+ {
+  "q": {
+   "en": "Which is the national sport of India as commonly said?",
+   "hi": "भारत का राष्ट्रीय खेल आमतौर पर किसे कहा जाता है?"
+  },
+  "opts": {
+   "en": [
+    "Cricket",
+    "Kabaddi",
+    "Hockey",
+    "Football"
+   ],
+   "hi": [
+    "क्रिकेट",
+    "कबड्डी",
+    "हॉकी",
+    "फुटबॉल"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Hockey is widely called India's national game, though no sport is officially declared.",
+   "hi": "हॉकी को राष्ट्रीय खेल कहा जाता है, हालांकि आधिकारिक रूप से कोई खेल घोषित नहीं है।"
+  }
+ },
+ {
+  "q": {
+   "en": "What is the hardest natural substance?",
+   "hi": "सबसे कठोर प्राकृतिक पदार्थ कौन सा है?"
+  },
+  "opts": {
+   "en": [
+    "Iron",
+    "Quartz",
+    "Diamond",
+    "Granite"
+   ],
+   "hi": [
+    "लोहा",
+    "क्वार्ट्ज़",
+    "हीरा",
+    "ग्रेनाइट"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Diamond is made of carbon atoms in a rigid crystal structure.",
+   "hi": "हीरा कार्बन परमाणुओं की कठोर क्रिस्टल संरचना से बना होता है।"
+  }
+ }
+]
