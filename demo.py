@@ -37,7 +37,7 @@ wav = f"{out}/mix.wav"
 with wave.open(wav, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((buf * 32767).astype(np.int16).tobytes())
 vid = f"{out}/video_demo.mp4"
 p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", vid], stdin=subprocess.PIPE)
+    "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-movflags", "+faststart", "-shortest", vid], stdin=subprocess.PIPE)
 f_ = lambda s: ImageFont.truetype(LAT, s)
 def txt(d, xy, s, fnt, fill=(255, 255, 255, 255), anchor="mm"):
     d.text((xy[0] + 3, xy[1] + 4), s, font=fnt, fill=(0, 0, 0, 150), anchor=anchor); d.text(xy, s, font=fnt, fill=fill, anchor=anchor)
@@ -71,3 +71,4 @@ desc = (f"{T['vo']}\n\n" + ("Try it on Telegram: " + T["bot"] + "\n\n" if T["bot
 tags = ["JatinBots", "Telegram bot", "custom Telegram bot", "bot development", "website development", "business automation", "chatbot", "no code automation", T["name"]]
 json.dump(dict(title=title[:100], description=desc, tags=tags, lang="en", video=vid), open(f"{out}/seo.json", "w"), indent=1)
 print("built", vid, title)
+
