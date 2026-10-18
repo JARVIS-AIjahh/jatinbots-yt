@@ -82,7 +82,7 @@ def photo(t,total,idx):
     src=BGI[f]; sw,sh=src.size; z=1.08+0.10*(t/total); bw=sw/z; bh=bw*H/W
     if bh>sh: bh=sh; bw=bh*W/H
     cx=sw/2+(t/total-0.5)*0.25*(sw-bw); cy=sh/2
-    im=src.resize((W,H),Image.BILINEAR,box=(cx-bw/2,cy-bh/2,cx+bw/2,cy+bh/2)).convert("RGBA")
+    im=src.resize((W,H),Image.LANCZOS,box=(cx-bw/2,cy-bh/2,cx+bw/2,cy+bh/2)).convert("RGBA")
     im.alpha_composite(Image.new("RGBA",(W,H),(5,10,30,150)))
     return im.convert("RGB")
 
@@ -110,7 +110,7 @@ def build(q, lang, out, bgidx=0):
     # video
     vid=f"{out}/video_{lang}.mp4"
     p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-i",wav,
-        "-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-shortest",vid],stdin=subprocess.PIPE)
+        "-c:v","libx264","-preset","slow","-crf","17","-pix_fmt","yuv420p","-af","loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000","-c:a","aac","-b:a","192k","-ac","2","-movflags","+faststart","-shortest",vid],stdin=subprocess.PIPE)
     N=int(total*FPS)
     qlines=wrap(q["q"][lang], cfg["wrap"]+4)
     for fi in range(N):
@@ -129,7 +129,7 @@ def build(q, lang, out, bgidx=0):
             k=ease((t-T_q)/0.5); yq=420-int((1-k)*80)
             d_.rounded_rectangle([60,yq-60+0,W-60,yq+len(qlines)*95+40],radius=40,fill=(255,255,255,int(40*k)))
             for li,ln in enumerate(qlines):
-                d_.text((W//2,yq+40+li*95),ln,font=font(fp,70),fill=(255,255,255,int(255*k)),anchor="mm")
+                d_.text((W//2,yq+40+li*95),ln,font=font(fp,70),fill=(255,255,255,int(255*k)),anchor="mm",stroke_width=2,stroke_fill=(0,0,20,int(200*k)))
         # options
         if t>=T_opts:
             for i,o in enumerate(q["opts"][lang]):
@@ -149,7 +149,7 @@ def build(q, lang, out, bgidx=0):
                 d_.ellipse([x0+25,y+30,x0+125,y+130],fill=(250,204,21,255))
                 d_.text((x0+75,y+82),letters[i],font=font(LAT,64),fill=(20,20,60),anchor="mm")
                 tc=(255,255,255,255) if not revealed or correct else (255,255,255,90)
-                d_.text((x0+160,y+82+(24 if fp==DEV else 0)),o,font=font(fp,64),fill=tc,anchor=("ls" if fp==DEV else "lm"))
+                d_.text((x0+160,y+82+(24 if fp==DEV else 0)),o,font=font(fp,64),fill=tc,anchor=("ls" if fp==DEV else "lm"),stroke_width=2,stroke_fill=(0,0,20,160))
                 if revealed and correct: d_.text((x0+W-170,y+82),"✔" if False else "OK",font=font(LAT,56),fill=(255,255,255,255),anchor="mm")
         # countdown
         if T_cd<=t<T_rev:
@@ -173,3 +173,4 @@ def build(q, lang, out, bgidx=0):
 if __name__=="__main__":
     qs=json.load(open("quiz.json")); q=qs[int(sys.argv[1]) if len(sys.argv)>1 else 0]
     for l in ("en","hi"): print(build(q,l,f"out/{l}"))
+
