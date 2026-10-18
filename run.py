@@ -1,14 +1,20 @@
-# Daily JatinBots quiz shorts: one question per date, rendered in BOTH English and Hindi, uploaded.
-# Uploads stay Private (unaudited API); the daily Studio check flips them Public automatically.
+# JatinBots quiz shorts: 3 runs/day (08:00, 14:00, 20:00 IST). Each run renders ONE short:
+# a global slot counter picks the question and alternates EN/HI, so each slot is a fresh question.
+# Uploads stay Private (unaudited API); the daily Studio checks flip them Public automatically.
 import datetime, json, os, sys
 import make_quiz as mq
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-today = datetime.datetime.now(IST).date()
-n = (today - datetime.date(2026, 10, 16)).days
-if len(sys.argv) > 1: n = int(sys.argv[1])
-only_lang = sys.argv[2] if len(sys.argv) > 2 else None
+now = datetime.datetime.now(IST)
+days = (now.date() - datetime.date(2026, 10, 19)).days
+slot_of_day = 0 if now.hour < 12 else (1 if now.hour < 17 else 2)
+slot = days * 3 + slot_of_day
+if len(sys.argv) > 1: slot = int(sys.argv[1])
+if slot < 0:
+    print("before 3/day launch (2026-10-19) - nothing to do"); sys.exit(0)
 bank = json.load(open("quiz_bank.json"))
-q = bank[n % len(bank)]
+q = bank[(slot + 3) % len(bank)]  # +3: bank[0..2] already aired Oct 16-18 under the old scheme
+lang = "en" if slot % 2 == 0 else "hi"
+if len(sys.argv) > 2: lang = sys.argv[2]
 letters = "ABCD"
 
 def seo(lang, vid):
@@ -31,10 +37,8 @@ def seo(lang, vid):
                 "competitive exam gk", "ssc gk hindi", "upsc gk", "current affairs hindi", "india gk", "quiz shorts", "facts hindi", "JatinBots"]
     return dict(title=title[:100], description=desc, tags=tags, lang=lang, video=vid)
 
-langs = ("en", "hi") if only_lang is None else (only_lang,)
-for i, lang in enumerate(langs):
-    out = f"out/{lang}"
-    vid = mq.build(q, lang, out, bgidx=n + i)
-    meta = seo(lang, vid)
-    json.dump(meta, open(f"{out}/seo.json", "w"), ensure_ascii=False, indent=1)
-    print("built", vid, meta["title"])
+out = f"out/{lang}"
+vid = mq.build(q, lang, out, bgidx=slot)
+meta = seo(lang, vid)
+json.dump(meta, open(f"{out}/seo.json", "w"), ensure_ascii=False, indent=1)
+print("built", vid, meta["title"])
