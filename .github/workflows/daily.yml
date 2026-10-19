@@ -5,6 +5,16 @@ on:
     - cron: "30 8 * * *"   # 14:00 IST
     - cron: "30 14 * * *"  # 20:00 IST
   workflow_dispatch:
+    inputs:
+      target:
+        description: "quiz (default) or promo test build"
+        default: "quiz"
+      slot:
+        description: "optional quiz slot override"
+        default: ""
+      build_only:
+        description: "true = build artifact only, no YouTube upload"
+        default: "false"
 jobs:
   make:
     runs-on: ubuntu-latest
@@ -14,15 +24,20 @@ jobs:
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0
       - run: pip install edge-tts pillow requests numpy
-      - run: python run.py
+      - name: Build quiz video
+        if: ${{ github.event.inputs.target != 'promo' }}
+        run: python run.py ${{ github.event.inputs.slot }}
+      - name: Build promo video (manual test)
+        if: ${{ github.event.inputs.target == 'promo' }}
+        run: python make_promo.py
       - name: Sunday weekly demo
         run: if [ "$(TZ=Asia/Kolkata date +%u)" = "7" ] && [ "$(TZ=Asia/Kolkata date +%H)" -lt 12 ]; then python demo.py; fi
       - uses: actions/upload-artifact@v4
         with: { name: video, path: out/**/*.mp4 }
       - name: Upload to YouTube
+        if: ${{ github.event.inputs.build_only != 'true' }}
         run: python upload.py
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-
