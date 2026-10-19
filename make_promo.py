@@ -41,9 +41,19 @@ def build(promo, out, bgidx=0):
     os.makedirs(out, exist_ok=True)
     voice = promo["voice"]
     aud = []
+    import time
     for i, sc in enumerate(promo["scenes"]):
         mp3 = f"{out}/s{i}.mp3"
-        asyncio.run(mq.tts(sc["tts"], voice, mp3))
+        last = None
+        for attempt in range(6):  # edge-tts flaky windows: retry before giving up
+            try:
+                asyncio.run(mq.tts(sc["tts"], voice, mp3))
+                if os.path.getsize(mp3) > 0: break
+            except Exception as e:
+                last = e
+            time.sleep(3)
+        else:
+            raise RuntimeError(f"TTS failed for scene {i}: {last}")
         aud.append(mq.to_wav(mp3))
     durs = [len(a)/SR for a in aud]
     gap = 0.55
