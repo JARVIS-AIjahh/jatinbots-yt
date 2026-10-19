@@ -29,7 +29,16 @@ def wrap(text, n):
     lines.append(cur); return lines
 
 async def tts(text, voice, out):
-    await edge_tts.Communicate(text, voice).save(out)
+    last = None
+    for attempt in range(8):  # edge-tts is flaky (NoAudioReceived): retry with backoff
+        try:
+            await edge_tts.Communicate(text, voice).save(out)
+            if os.path.exists(out) and os.path.getsize(out) > 0:
+                return
+        except Exception as e:
+            last = e
+        await asyncio.sleep(4 + attempt * 4)
+    raise last or RuntimeError("tts failed")
 def to_wav(mp3):
     wav = mp3[:-4]+".wav"
     subprocess.check_call(["ffmpeg","-y","-loglevel","error","-i",mp3,"-ar",str(SR),"-ac","1",wav])
