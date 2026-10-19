@@ -11,6 +11,12 @@ slot = days * 3 + slot_of_day
 if len(sys.argv) > 1: slot = int(sys.argv[1])
 if slot < 0:
     print("before 3/day launch (2026-10-19) - nothing to do"); sys.exit(0)
+# 20:00 slot = daily promo, but only once Jatin approves the promo (PROMO_LIVE=1 in workflow env).
+if slot_of_day == 2 and os.environ.get("PROMO_LIVE") == "1" and len(sys.argv) <= 1:
+    import make_promo as mp
+    promo = mp.PROMOS[days % len(mp.PROMOS)]
+    vid = mp.build(promo, "out/promo", bgidx=slot)
+    print("built promo", vid); sys.exit(0)
 bank = json.load(open("quiz_bank.json"))
 q = bank[(slot + 3) % len(bank)]  # +3: bank[0..2] already aired Oct 16-18 under the old scheme
 lang = "en" if slot % 2 == 0 else "hi"
