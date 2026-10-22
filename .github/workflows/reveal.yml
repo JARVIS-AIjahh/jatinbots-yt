@@ -1,0 +1,29 @@
+name: quiz-answer-reveal
+# Posts the staged Telegram answer reveal ~3h after each quiz Short
+# (11:00 / 17:00 / 23:00 IST), then clears the staged file.
+on:
+  schedule:
+    - cron: "30 5 * * *"   # 11:00 IST
+    - cron: "30 11 * * *"  # 17:00 IST
+    - cron: "30 17 * * *"  # 23:00 IST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reveal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python reveal_telegram.py
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      - name: Clear staged reveal
+        run: |
+          if ! git diff --quiet reveal_pending.json 2>/dev/null || [ ! -f reveal_pending.json ]; then
+            git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+            git add -A reveal_pending.json 2>/dev/null || true
+            git commit -qm "reveal posted" || true
+            git push -q || true
+          fi

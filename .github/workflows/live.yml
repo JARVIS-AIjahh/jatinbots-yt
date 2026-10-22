@@ -20,10 +20,22 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0
-      - run: pip install edge-tts pillow numpy
+      - run: pip install edge-tts pillow numpy fpdf2 python-pptx requests
       - run: python make_stream_loop.py ${{ github.event.inputs.questions }}
+      - run: python make_live_handout.py ${{ github.event.inputs.questions }}
       - uses: actions/upload-artifact@v4
         with: { name: loop, path: out/stream/loop.mp4 }
+      - uses: actions/upload-artifact@v4
+        with: { name: handout, path: out/handout }
+      - name: Send handout to Jatix Quiz (Telegram)
+        continue-on-error: true
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        run: |
+          for f in out/handout/jatix-live-quiz.pdf out/handout/jatix-live-quiz.pptx; do
+            curl -s -F chat_id=@jatixquiz -F caption="JatinBots Live GK Quiz - aaj ke live ke questions (answers last page me)" -F document=@"$f" \
+              "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument" || true
+          done
   stream_a:
     needs: build
     runs-on: ubuntu-latest

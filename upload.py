@@ -13,4 +13,4 @@ for f in glob.glob("out/*/seo.json"):
                       headers={**h, "Content-Type": "application/json"}, data=json.dumps(meta)); r.raise_for_status()
     u = requests.put(r.headers["Location"], headers={"Authorization": f"Bearer {tok}", "Content-Type": "video/mp4"},
                      data=open(seo["video"], "rb")); u.raise_for_status()
-    print("uploaded", u.json()["id"])
+    vid_id = u.json()["id"]; seo["video_id"] = vid_id; json.dump(seo, open(f, "w"), ensure_ascii=False, indent=1); print("uploaded", vid_id)

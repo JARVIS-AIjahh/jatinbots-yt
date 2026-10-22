@@ -1,4 +1,6 @@
 name: daily-video
+permissions:
+  contents: write
 on:
   schedule:
     - cron: "30 2 * * *"   # 08:00 IST
@@ -42,3 +44,19 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - name: Post quiz to Jatix Quiz (Telegram)
+        if: ${{ github.event.inputs.build_only != 'true' }}
+        continue-on-error: true
+        run: python post_telegram.py
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      - name: Stage answer reveal
+        if: ${{ github.event.inputs.build_only != 'true' }}
+        continue-on-error: true
+        run: |
+          if [ -f reveal_pending.json ]; then
+            git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+            git add reveal_pending.json
+            git commit -qm "stage reveal" || true
+            git push -q || true
+          fi
