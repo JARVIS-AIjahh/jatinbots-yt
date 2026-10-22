@@ -1,0 +1,53 @@
+name: live-stream
+# Manual GK quiz live: renders a loop of quiz segments, then streams it to
+# YouTube over RTMP with ffmpeg -stream_loop. Long lives chain two jobs on the
+# same stream key (YouTube treats a fast reconnect as the same broadcast).
+on:
+  workflow_dispatch:
+    inputs:
+      questions:
+        description: "questions per loop segment (default 8 = ~4 min loop)"
+        default: "8"
+      hours:
+        description: "total stream hours (max ~11.6 on the free runner)"
+        default: "11"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0
+      - run: pip install edge-tts pillow numpy
+      - run: python make_stream_loop.py ${{ github.event.inputs.questions }}
+      - uses: actions/upload-artifact@v4
+        with: { name: loop, path: out/stream/loop.mp4 }
+  stream_a:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: loop }
+      - name: Stream part 1 (max 5h50m)
+        run: |
+          SECS=$(python3 -c "print(int(min(float('${{ github.event.inputs.hours }}')*3600, 21000)))")
+          echo "streaming for $SECS seconds"
+          ffmpeg -hide_banner -loglevel warning -re -stream_loop -1 -i loop.mp4 -c copy -t $SECS \
+            -f flv "rtmp://a.rtmp.youtube.com/live2/${{ secrets.YT_STREAM_KEY }}"
+  stream_b:
+    needs: stream_a
+    if: ${{ github.event.inputs.hours > 5.8 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: loop }
+      - name: Stream part 2 (remaining hours, max 5h50m)
+        run: |
+          SECS=$(python3 -c "print(int(min(float('${{ github.event.inputs.hours }}')*3600-21000, 21000)))")
+          echo "streaming for $SECS seconds"
+          ffmpeg -hide_banner -loglevel warning -re -stream_loop -1 -i loop.mp4 -c copy -t $SECS \
+            -f flv "rtmp://a.rtmp.youtube.com/live2/${{ secrets.YT_STREAM_KEY }}"
