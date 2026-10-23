@@ -59,6 +59,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: loop }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        timeout-minutes: 6
       - name: Stream part 1 (max 5h50m)
         run: |
           SECS=$(python3 -c "print(int(min(float('${{ github.event.inputs.hours }}')*3600, 21000)))")
@@ -73,6 +75,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: loop }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        timeout-minutes: 6
       - name: Stream part 2 (remaining hours, max 5h50m)
         run: |
           SECS=$(python3 -c "print(int(min(float('${{ github.event.inputs.hours }}')*3600-21000, 21000)))")
