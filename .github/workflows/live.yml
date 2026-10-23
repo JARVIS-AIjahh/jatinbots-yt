@@ -26,6 +26,7 @@ jobs:
         with: { name: loop, path: out/stream/loop.mp4 }
       - run: python make_live_handout.py ${{ github.event.inputs.questions }}
         continue-on-error: true
+        timeout-minutes: 5
       - uses: actions/upload-artifact@v4
         with: { name: handout, path: out/handout, if-no-files-found: warn }
         continue-on-error: true
