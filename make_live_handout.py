@@ -17,17 +17,18 @@ pdf.set_font("lat", size=12); pdf.cell(0, 8, "Questions from today's live - answ
 pdf.ln(4)
 for i, q in enumerate(bank, 1):
     pdf.set_font("dev", size=14)
-    pdf.multi_cell(0, 8, f"Q{i}. {q['q']['hi']}")
+    pdf.multi_cell(0, 8, f"Q{i}. {q['q']['hi']}", wrapmode="CHAR")
     pdf.set_font("dev", size=12)
     for j, o in enumerate(q["opts"]["hi"]):
-        pdf.multi_cell(0, 7, f"    {L[j]}) {o}")
+        pdf.multi_cell(0, 7, f"    {L[j]}) {o}", wrapmode="CHAR")
     pdf.ln(2)
 pdf.add_page()
 pdf.set_font("lat", size=16); pdf.cell(0, 12, "Answers", new_x="LMARGIN", new_y="NEXT")
 for i, q in enumerate(bank, 1):
     pdf.set_font("dev", size=12)
-    pdf.multi_cell(0, 8, f"Q{i}: {L[q['correct']]}) {q['opts']['hi'][q['correct']]} - {q['fact']['hi']}")
+    pdf.multi_cell(0, 8, f"Q{i}: {L[q['correct']]}) {q['opts']['hi'][q['correct']]} - {q['fact']['hi']}", wrapmode="CHAR")
 pdf.output("out/handout/jatix-live-quiz.pdf")
+
 
 from pptx import Presentation
 from pptx.util import Inches, Pt

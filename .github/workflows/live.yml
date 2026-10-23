@@ -22,11 +22,13 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0
       - run: pip install edge-tts pillow numpy fpdf2 python-pptx requests
       - run: python make_stream_loop.py ${{ github.event.inputs.questions }}
-      - run: python make_live_handout.py ${{ github.event.inputs.questions }}
       - uses: actions/upload-artifact@v4
         with: { name: loop, path: out/stream/loop.mp4 }
+      - run: python make_live_handout.py ${{ github.event.inputs.questions }}
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
-        with: { name: handout, path: out/handout }
+        with: { name: handout, path: out/handout, if-no-files-found: warn }
+        continue-on-error: true
       - name: Send handout to Jatix Quiz (Telegram)
         continue-on-error: true
         env:
