@@ -69,7 +69,7 @@ jobs:
             -f flv "rtmp://a.rtmp.youtube.com/live2/${{ secrets.YT_STREAM_KEY }}"
   stream_b:
     needs: stream_a
-    if: ${{ always() && github.event.inputs.hours > 5.8 }}
+    if: ${{ !cancelled() && github.event.inputs.hours > 5.8 }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
