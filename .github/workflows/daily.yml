@@ -34,7 +34,7 @@ jobs:
         if: ${{ github.event.inputs.target == 'promo' }}
         run: python make_promo.py
       - name: Sunday weekly demo
-        run: if [ "$(TZ=Asia/Kolkata date +%u)" = "7" ] && [ "$(TZ=Asia/Kolkata date +%H)" -lt 12 ]; then python demo.py; fi
+        run: if [ "$(TZ=Asia/Kolkata date +%u)" = "0" ] && [ "$(TZ=Asia/Kolkata date +%H)" -lt 12 ]; then python demo.py; fi
       - uses: actions/upload-artifact@v4
         with: { name: video, path: out/**/*.mp4 }
       - name: Upload to YouTube
