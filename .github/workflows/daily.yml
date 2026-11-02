@@ -45,13 +45,14 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # Repo state allows a run; verify YouTube for an ambiguous insert before uploading.
-          python3 slot_state.py recover "$SLOT"; rc=$?
+          # bash -e kills the step on a plain failing command before rc is read; use &&/|| form.
+          python3 slot_state.py recover "$SLOT" && rc=0 || rc=$?
           if [ $rc -ne 0 ]; then
             # rc=1 recovered existing upload, rc=2 check failed (fail-closed),
             # rc=3 prior attempt unresolved -> investigate hold. Persist state, skip.
             git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
             git add slot_state.json; git commit -qm "slot guard state" || true
-            git pull --rebase -q || true; git push -q || true
+            git pull --rebase -q || true; git push -q || echo "::warning::slot_state error-record push failed - last_error may not persist"
             echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # Record the attempt BEFORE building; if this push fails we cannot protect
