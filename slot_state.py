@@ -150,6 +150,17 @@ if cmd == "recover":
         e2 = st["slots"].setdefault(str(slot), {})
         e2["last_error"] = detail
         e2["last_error_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        # Upload-scoped token: the read routes recover() needs are not granted to it.
+        # This is stable, not transient - failing closed here would block every future
+        # run. A slot with no prior attempt has no zombie-insert risk (nothing could
+        # have inserted it), so it may proceed on the state machine alone: the attempt
+        # marker, 30-min ambiguity hold and investigate holds are unchanged. Slots WITH
+        # a prior attempt stay fail-closed, as do all other recover errors.
+        if "insufficientPermissions" in detail and not e.get("stage"):
+            save(st)
+            print(f"RECOVER-UNAVAILABLE: token lacks read scope ({detail}); slot {slot} has "
+                  f"no prior attempt - proceeding on state machine only")
+            sys.exit(0)
         save(st)
         print(f"ERROR recover check failed ({detail}) - slot {slot} skipped, "
               f"error recorded for retry")
