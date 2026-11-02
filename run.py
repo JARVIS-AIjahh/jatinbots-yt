@@ -42,7 +42,7 @@ def seo(lang, vid):
                 "#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots")
         tags = ["gk in hindi", "hindi gk", "hindi quiz", "gk quiz hindi", "सामान्य ज्ञान", "रोज़ GK", "gk shorts",
                 "competitive exam gk", "ssc gk hindi", "upsc gk", "current affairs hindi", "india gk", "quiz shorts", "facts hindi", "JatinBots"]
-    tags = tags + [f"slot{slot}"]  # internal recovery marker for slot_state.py (tags are not shown publicly)
+    tags = tags + [f"slot{slot}"]  # recovery marker for slot_state.py; video tags are public metadata, this label is deterministic and nonsensitive
     return dict(title=title[:100], description=desc, tags=tags, lang=lang, video=vid, question=q)
 
 
