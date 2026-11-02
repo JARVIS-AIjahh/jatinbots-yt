@@ -23,6 +23,7 @@ lang = "en" if slot % 2 == 0 else "hi"
 if len(sys.argv) > 2: lang = sys.argv[2]
 letters = "ABCD"
 
+
 def seo(lang, vid):
     opts = "\n".join(f"{letters[i]}. {o}" for i, o in enumerate(q["opts"][lang]))
     if lang == "en":
@@ -41,7 +42,9 @@ def seo(lang, vid):
                 "#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots")
         tags = ["gk in hindi", "hindi gk", "hindi quiz", "gk quiz hindi", "सामान्य ज्ञान", "रोज़ GK", "gk shorts",
                 "competitive exam gk", "ssc gk hindi", "upsc gk", "current affairs hindi", "india gk", "quiz shorts", "facts hindi", "JatinBots"]
+    tags = tags + [f"slot{slot}"]  # internal recovery marker for slot_state.py (tags are not shown publicly)
     return dict(title=title[:100], description=desc, tags=tags, lang=lang, video=vid, question=q)
+
 
 out = f"out/{lang}"
 vid = mq.build(q, lang, out, bgidx=slot)
