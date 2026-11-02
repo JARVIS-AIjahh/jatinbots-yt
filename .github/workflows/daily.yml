@@ -17,46 +17,110 @@ on:
       build_only:
         description: "true = build artifact only, no YouTube upload"
         default: "false"
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
 jobs:
   make:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Slot guard (duplicate-run prevention)
+        id: guard
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          # Queued runs may check out a SHA predating the previous run's state commit - refresh it.
+          git fetch origin main -q && git checkout origin/main -- slot_state.json 2>/dev/null || true
+          if [ "${{ github.event.inputs.build_only }}" = "true" ] || [ "${{ github.event.inputs.target }}" = "promo" ]; then
+            echo "guard bypassed (build_only/promo build has no external effects)"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          SLOT="${{ github.event.inputs.slot }}"
+          if ! python3 slot_state.py check "$SLOT"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Repo state allows a run; verify YouTube for an ambiguous insert before uploading.
+          python3 slot_state.py recover "$SLOT"; rc=$?
+          if [ $rc -ne 0 ]; then
+            # rc=1 recovered existing upload, rc=2 check failed (fail-closed),
+            # rc=3 prior attempt unresolved -> investigate hold. Persist state, skip.
+            git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+            git add slot_state.json; git commit -qm "slot guard state" || true
+            git pull --rebase -q || true; git push -q || true
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Record the attempt BEFORE building; if this push fails we cannot protect
+          # a later queued run from our own crash window, so the run must not proceed.
+          python3 slot_state.py mark_attempt "$SLOT"
+          git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+          git add slot_state.json
+          git commit -qm "slot attempt" || true
+          git pull --rebase -q || true
+          git push -q || { echo "::error::cannot persist attempt marker - refusing to run unprotected"; exit 1; }
+          echo "skip=false" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
+        if: ${{ steps.guard.outputs.skip != 'true' }}
         with: { python-version: "3.12" }
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0
-      - run: pip install edge-tts pillow requests numpy
+      - if: ${{ steps.guard.outputs.skip != 'true' }}
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0
+      - if: ${{ steps.guard.outputs.skip != 'true' }}
+        run: pip install edge-tts pillow requests numpy
       - name: Build quiz video
-        if: ${{ github.event.inputs.target != 'promo' }}
+        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.target != 'promo' }}
         run: python run.py ${{ github.event.inputs.slot }}
       - name: Build promo video (manual test)
         if: ${{ github.event.inputs.target == 'promo' }}
         run: python make_promo.py
       - name: Sunday weekly demo
+        if: ${{ steps.guard.outputs.skip != 'true' }}
         run: if [ "$(TZ=Asia/Kolkata date +%u)" = "0" ] && [ "$(TZ=Asia/Kolkata date +%H)" -lt 12 ]; then python demo.py; fi
       - uses: actions/upload-artifact@v4
+        if: ${{ steps.guard.outputs.skip != 'true' }}
         with: { name: video, path: out/**/*.mp4 }
       - name: Upload to YouTube
-        if: ${{ github.event.inputs.build_only != 'true' }}
+        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.build_only != 'true' && github.event.inputs.target != 'promo' }}
         run: python upload.py
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - name: Checkpoint slot (post-insert)
+        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.build_only != 'true' && github.event.inputs.target != 'promo' }}
+        run: |
+          VID=$(python3 -c "import glob,json; ids=[json.load(open(f)).get('video_id') for f in glob.glob('out/*/seo.json')]; print(next((i for i in ids if i), ''))")
+          python slot_state.py mark_uploaded "$VID" "${{ github.event.inputs.slot }}"
+          git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+          git add slot_state.json
+          git commit -qm "slot uploaded" || true
+          git pull --rebase -q || true
+          git push -q || true
       - name: Post quiz to Jatix Quiz (Telegram)
-        if: ${{ github.event.inputs.build_only != 'true' }}
+        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.build_only != 'true' && github.event.inputs.target != 'promo' }}
         continue-on-error: true
-        run: python post_telegram.py
+        run: python post_telegram.py 2>&1 | tee tg_result.txt
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-      - name: Stage answer reveal
-        if: ${{ github.event.inputs.build_only != 'true' }}
+      - name: Mark slot posted / flag TG repair
+        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.build_only != 'true' && github.event.inputs.target != 'promo' }}
         continue-on-error: true
         run: |
-          if [ -f reveal_pending.json ]; then
-            git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
-            git add reveal_pending.json
-            git commit -qm "stage reveal" || true
-            git push -q || true
+          git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+          VID=$(python3 -c "import glob,json; ids=[json.load(open(f)).get('video_id') for f in glob.glob('out/*/seo.json')]; print(next((i for i in ids if i), ''))")
+          if grep -q "posted quiz" tg_result.txt && [ -n "$VID" ] && [ -f reveal_pending.json ] && grep -q "$VID" reveal_pending.json; then
+            python slot_state.py mark_posted "${{ github.event.inputs.slot }}"
+            git add slot_state.json reveal_pending.json
+            git commit -qm "slot posted, reveal staged" || true
+          else
+            # post_telegram.py fails soft: no reveal file means no post went out.
+            # Durable open repair, watched by the daily flip-check agent.
+            python slot_state.py mark_repair tg_post_pending "${{ github.event.inputs.slot }}"
+            git add slot_state.json
+            git commit -qm "slot uploaded, TG post pending repair" || true
           fi
+          git pull --rebase -q || true
+          git push -q || true
