@@ -133,11 +133,25 @@ if cmd == "recover":
     except Exception as ex:
         # FAIL-CLOSED: skip the run; keep the stage, record the error durably; next run retries.
         # Follow-through: the daily flip-check agent watches for missing slots and reports.
+        # Diagnostics: surface the API error body's reason/message (no credentials in it).
+        detail = f"{type(ex).__name__}: {ex}"
+        resp = getattr(ex, "response", None)
+        if resp is not None:
+            try:
+                err = resp.json().get("error") or {}
+                reasons = ",".join(sorted({str(e.get("reason")) for e in err.get("errors", []) if e.get("reason")}))
+                if reasons:
+                    detail += f" [reason={reasons}]"
+                if err.get("message"):
+                    detail += f" [message={str(err['message'])[:200]}]"
+            except Exception:
+                pass
+        detail = detail[:600]
         e2 = st["slots"].setdefault(str(slot), {})
-        e2["last_error"] = f"{type(ex).__name__}: {ex}"
+        e2["last_error"] = detail
         e2["last_error_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         save(st)
-        print(f"ERROR recover check failed ({type(ex).__name__}: {ex}) - slot {slot} skipped, "
+        print(f"ERROR recover check failed ({detail}) - slot {slot} skipped, "
               f"error recorded for retry")
         sys.exit(2)
     if found:
