@@ -1,0 +1,62 @@
+name: correct-slot53-once
+'on':
+  workflow_dispatch: null
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+    - name: Refresh current state
+      run: git pull --ff-only
+    - uses: actions/download-artifact@v4
+      with:
+        name: video
+        path: inspected
+        run-id: 42067177916
+        github-token: ${{ github.token }}
+    - run: python3 -m pip install requests
+    - name: Publish inspected correction once
+      env:
+        YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+        YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        EXPECTED_VIDEO_SHA256: baf9ea5d0d7c0475db0db7bf9f0c68134bea246c147e0ef8b5aa6c90d83f837c
+      run: "python3 - <<'PY'\n# One-off factual correction for slot 53. Never reopens the ordinary slot guard.\nimport os,json,hashlib,subprocess,datetime,requests,html,sys\n\
+        STATE='slot_state.json'; OLD='fNopHJ6VwH8'; SLOT='53'\ndef persist(message):\n subprocess.run(['git','config','user.email','agent@jatinbots.local'],check=True)\n\
+        \ subprocess.run(['git','config','user.name','JatinBots Agent'],check=True)\n subprocess.run(['git','add','slot_state.json','reveal_pending.json'],check=True)\n\
+        \ subprocess.run(['git','commit','-m',message],check=True)\n subprocess.run(['git','push'],check=True)\ndef save():\n\
+        \ json.dump(st,open(STATE,'w'),ensure_ascii=False,indent=1,sort_keys=True)\nnow=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()\n\
+        st=json.load(open(STATE)); e=st['slots'][SLOT]\nif e.get('video_id')!=OLD or e.get('stage')!='posted':raise RuntimeError('slot53\
+        \ source state changed; stop')\nif 'replacement53' in st:raise RuntimeError('replacement already attempted; inspect\
+        \ before any continuation')\nv='inspected/hi/video_hi.mp4'\nexpected=os.environ['EXPECTED_VIDEO_SHA256']\nif hashlib.sha256(open(v,'rb').read()).hexdigest()!=expected:raise\
+        \ RuntimeError('inspected-video hash mismatch')\nq=json.load(open('quiz_bank.json'))[27]\nif q['correct']!=2 or q['opts']['hi'][2]!='कोई\
+        \ नहीं':raise RuntimeError('corrected bank mismatch')\n# No ordinary cron may select the held old video for public\
+        \ visibility.\ne['publication_hold']='content_error_do_not_publish'\ne['excluded_from_publication']=True\nst['replacement53']={'stage':'attempting','old_video_id':OLD,'inspected_build_run':'42067177916','video_sha256':expected,'attempting_at':now(),'run_id':os.environ['GITHUB_RUN_ID']}\n\
+        save();persist('slot53 corrected replacement attempt; old upload held Private')\nr=requests.post('https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=30);r.raise_for_status();tok=r.json()['access_token']\n\
+        opts='\\n'.join(f'{\"ABCD\"[i]}. {o}' for i,o in enumerate(q['opts']['hi']))\ntitle=f\"क्विज़: {q['q']['hi']} #Shorts\
+        \ #GK\"\ndesc=f\"{q['q']['hi']}\\n\\n{opts}\\n\\nउत्तर: C. कोई नहीं\\n{q['fact']['hi']}\\n\\nसुधार: हॉकी भारत का आधिकारिक\
+        \ राष्ट्रीय खेल नहीं है।\\nhttps://www.olympics.com/en/news/india-national-game-sport\\n\\n#Shorts #GK #Quiz #JatinBots\"\
+        \nmeta={'snippet':{'title':title[:100],'description':desc,'tags':['GK','Quiz','JatinBots','slot53','slot53-corrected'],'categoryId':'27','defaultLanguage':'hi','defaultAudioLanguage':'hi'},'status':{'privacyStatus':'private','selfDeclaredMadeForKids':False}}\n\
+        h={'Authorization':f'Bearer {tok}'}\nr=requests.post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',headers={**h,'Content-Type':'application/json','X-Upload-Content-Type':'video/mp4'},json=meta,timeout=60);r.raise_for_status()\n\
+        with open(v,'rb') as f:r=requests.put(r.headers['Location'],headers={**h,'Content-Type':'video/mp4'},data=f,timeout=180)\n\
+        r.raise_for_status();vid=r.json()['id'];print('corrected uploaded',vid,flush=True)\nrp=st['replacement53'];rp.update(stage='uploaded',video_id=vid,uploaded_at=now());save();persist('checkpoint\
+        \ corrected slot53 upload')\nlink=f'https://www.youtube.com/shorts/{vid}'\nmsg=('सुधार: पिछले क्विज़ में हॉकी को सही\
+        \ उत्तर दिखाना भ्रामक था। भारत ने कोई आधिकारिक राष्ट्रीय खेल घोषित नहीं किया है। पुराना वीडियो Private रखा गया है।\\\
+        n\\n'\n+'\U0001F3AF सही किया गया क्विज़\\n❓ '+q['q']['hi']+'\\n\\n'+opts+'\\n\\n✅ सही उत्तर: C. कोई नहीं\\n\U0001F4A1\
+        \ '+q['fact']['hi']+'\\n\\n\U0001F4FA सही वीडियो: '+link)\nr=requests.post('https://api.telegram.org/bot'+os.environ['TG_BOT_TOKEN']+'/sendMessage',json={'chat_id':'@jatixquiz','text':msg,'disable_web_page_preview':False},timeout=30).json()\n\
+        if not r.get('ok'):raise RuntimeError('uploaded but Telegram correction failed: '+r.get('description','unknown'))\n\
+        rp.update(stage='posted',telegram_message_id=r['result']['message_id'],posted_at=now())\n# Answer is given explicitly\
+        \ in correction, so do not stage another answer reveal.\njson.dump({'due':'2099-01-01T00:00:00+00:00','letter':'C','answer':'कोई\
+        \ नहीं','fact':q['fact']['hi'],'link':link,'hold':'answer already included in correction','held_video_id':OLD},open('reveal_pending.json','w'),ensure_ascii=False,indent=1)\n\
+        save();persist('slot53 corrected quiz posted; wrong reveal suppressed');print('corrected posted',vid,r['result']['message_id'])\n\
+        \nPY"
