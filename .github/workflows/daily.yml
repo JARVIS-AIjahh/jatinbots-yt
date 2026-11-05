@@ -68,7 +68,26 @@ jobs:
         if: ${{ steps.guard.outputs.skip != 'true' }}
         with: { python-version: "3.12" }
       - if: ${{ steps.guard.outputs.skip != 'true' }}
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0
+        timeout-minutes: 8
+        run: |
+          ok=0
+          for i in 1 2 3; do
+            if sudo apt-get update -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 && \
+               sudo apt-get install -y --no-install-recommends \
+                 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+                 ffmpeg fonts-noto-core fonts-noto-ui-core libraqm0; then
+              ok=1; break
+            fi
+            echo "::warning::apt attempt $i failed - retrying in 20s"
+            sleep 20
+          done
+          [ "$ok" -eq 1 ] || { echo "::error::apt install failed after 3 attempts"; exit 1; }
+          ffmpeg -version >/dev/null || { echo "::error::ffmpeg missing after install"; exit 1; }
+          test -f /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf || { echo "::error::NotoSans-Bold.ttf missing after install"; exit 1; }
+          test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf || { echo "::error::NotoSansDevanagari-Bold.ttf missing after install"; exit 1; }
+          dpkg -s fonts-noto-ui-core >/dev/null 2>&1 || { echo "::error::fonts-noto-ui-core missing after install"; exit 1; }
+          dpkg -s libraqm0 >/dev/null 2>&1 || { echo "::error::libraqm0 missing after install"; exit 1; }
+          echo "all required dependencies verified"
       - if: ${{ steps.guard.outputs.skip != 'true' }}
         run: pip install edge-tts pillow requests numpy
       - name: Build quiz video
