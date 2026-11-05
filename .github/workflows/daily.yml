@@ -18,7 +18,7 @@ on:
         description: "true = build artifact only, no YouTube upload"
         default: "false"
       dep_route:
-        description: "auto (default) or fallback (skip apt; pinned direct-download deps)"
+        description: "auto (default) | fallback (skip apt) | test_apt_fail (simulate apt failure; test only)"
         default: "auto"
 concurrency:
   group: daily-video
@@ -72,9 +72,16 @@ jobs:
         with: { python-version: "3.12" }
       - name: Install dependencies (apt route)
         id: aptdeps
+        continue-on-error: true
         if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.dep_route != 'fallback' }}
         timeout-minutes: 8
         run: |
+          # continue-on-error: a step timeout or failure must NOT stop the job - the
+          # fallback step below keys on steps.aptdeps.outcome to take over.
+          if [ "${{ github.event.inputs.dep_route }}" = "test_apt_fail" ]; then
+            echo "::warning::test_apt_fail: simulating an apt route failure to test the fallback transition"
+            exit 1
+          fi
           ok=0
           for i in 1 2 3; do
             if sudo apt-get update -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 && \
@@ -104,7 +111,7 @@ jobs:
             echo "apt_ok=false" >> "$GITHUB_OUTPUT"
           fi
       - name: "Install dependencies (fallback route - pinned direct download)"
-        if: ${{ steps.guard.outputs.skip != 'true' && (github.event.inputs.dep_route == 'fallback' || steps.aptdeps.outputs.apt_ok != 'true') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && (github.event.inputs.dep_route == 'fallback' || steps.aptdeps.outcome != 'success') }}
         timeout-minutes: 6
         run: |
           # Second route for when the apt mirror fails. Sources are pinned and sha256-verified:
