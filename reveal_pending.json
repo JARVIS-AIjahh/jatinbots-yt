@@ -1,9 +1,7 @@
 {
- "due": "2099-01-01T00:00:00+00:00",
  "letter": "C",
- "answer": "कोई नहीं",
- "fact": "भारत ने किसी भी खेल को आधिकारिक राष्ट्रीय खेल घोषित नहीं किया है।",
- "link": "https://www.youtube.com/shorts/d3ui4jaq3hk",
- "hold": "answer already included in correction",
- "held_video_id": "fNopHJ6VwH8"
+ "answer": "Diamond",
+ "fact": "Diamond is made of carbon atoms in a rigid crystal structure.",
+ "link": "https://www.youtube.com/shorts/64Qnmu3zaFw",
+ "due": "2026-11-06T00:13:18.378392+00:00"
 }
