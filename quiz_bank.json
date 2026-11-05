@@ -676,27 +676,27 @@
  },
  {
   "q": {
-   "en": "Which is the national sport of India as commonly said?",
-   "hi": "भारत का राष्ट्रीय खेल आमतौर पर किसे कहा जाता है?"
+   "en": "Has India officially declared a national game?",
+   "hi": "क्या भारत ने कोई आधिकारिक राष्ट्रीय खेल घोषित किया है?"
   },
   "opts": {
    "en": [
-    "Cricket",
-    "Kabaddi",
     "Hockey",
-    "Football"
+    "Cricket",
+    "None declared",
+    "Kabaddi"
    ],
    "hi": [
-    "क्रिकेट",
-    "कबड्डी",
     "हॉकी",
-    "फुटबॉल"
+    "क्रिकेट",
+    "कोई नहीं",
+    "कबड्डी"
    ]
   },
   "correct": 2,
   "fact": {
-   "en": "Hockey is widely called India's national game, though no sport is officially declared.",
-   "hi": "हॉकी को राष्ट्रीय खेल कहा जाता है, हालांकि आधिकारिक रूप से कोई खेल घोषित नहीं है।"
+   "en": "India has not officially declared any sport as its national game.",
+   "hi": "भारत ने किसी भी खेल को आधिकारिक राष्ट्रीय खेल घोषित नहीं किया है।"
   }
  },
  {
