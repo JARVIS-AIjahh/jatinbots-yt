@@ -125,12 +125,12 @@ jobs:
             || { echo "::error::fallback integrity check failed: NotoSansDevanagari-Bold.ttf"; exit 1; }
           sudo mkdir -p /usr/share/fonts/truetype/noto
           sudo cp NotoSans-Bold.ttf NotoSansDevanagari-Bold.ttf /usr/share/fonts/truetype/noto/
-          curl -fsSL --retry 2 --max-time 240 -o iif.whl \
+          curl -fsSL --retry 2 --max-time 240 -o imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl \
             "https://files.pythonhosted.org/packages/de/0f/49292fbef69ee10ebcf97bb741602521caafcc6966d5fa1a2b868cc15655/imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl" \
             || { echo "::error::fallback download failed: imageio-ffmpeg wheel"; exit 1; }
-          echo "050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda  iif.whl" | sha256sum -c - \
+          echo "050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda  imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl" | sha256sum -c - \
             || { echo "::error::fallback integrity check failed: imageio-ffmpeg wheel"; exit 1; }
-          pip install --no-index ./iif.whl || { echo "::error::fallback wheel install failed"; exit 1; }
+          pip install --no-index ./imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl || { echo "::error::fallback wheel install failed"; exit 1; }
           FFBIN=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
           "$FFBIN" -version >/dev/null || { echo "::error::fallback ffmpeg binary not runnable"; exit 1; }
           "$FFBIN" -hide_banner -encoders 2>/dev/null | grep -q libx264 || { echo "::error::fallback ffmpeg lacks libx264"; exit 1; }
