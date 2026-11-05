@@ -8,7 +8,7 @@ LAT = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
 DEV = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
 LANG = {
  "en": dict(voice="en-US-AndrewNeural", font=LAT, hook="QUIZ TIME!", ans="Answer", cta="Follow JatinBots for daily GK", t3=["3","2","1"], wrap=20, rate="+0%"),
- "hi": dict(voice="hi-IN-MadhurNeural", font=DEV, hook="क्विज़ टाइम!", ans="उत्तर", cta="रोज़ GK के लिए JatinBots को फ़ॉलो करें", t3=["3","2","1"], wrap=18, rate="+0%"),
+ "hi": dict(voice="hi-IN-MadhurNeural", font=DEV, hook="क्विज़ टाइम!", ans="उत्तर", cta="रोज़ क्विज़ के लिए फ़ॉलो करें", t3=["3","2","1"], wrap=18, rate="+0%"),
 }
 SR = 24000
 def ease(t): t=min(max(t,0),1); return 1-(1-t)**3
@@ -106,7 +106,7 @@ def build(q, lang, out, bgidx=0):
     d=lambda k: len(aud[k])/SR
     # timeline
     T_hook=0; T_q=1.6; T_opts=T_q+d("q")+0.4; T_cd=T_opts+d("opts")+0.5
-    T_rev=T_cd+3.0; T_cta=T_rev+d("ans")+0.5; total=T_cta+2.2
+    T_rev=T_cd+3.0; T_cta=T_rev+max(d("ans")+0.5,7.0); total=T_cta+2.2
     # audio
     buf=music(total)*0.55
     put(buf,aud["q"],T_q); put(buf,aud["opts"],T_opts); put(buf,aud["ans"],T_rev+0.6)
@@ -160,6 +160,12 @@ def build(q, lang, out, bgidx=0):
                 tc=(255,255,255,255) if not revealed or correct else (255,255,255,90)
                 d_.text((x0+160,y+82+(24 if fp==DEV else 0)),o,font=font(fp,64),fill=tc,anchor=("ls" if fp==DEV else "lm"),stroke_width=2,stroke_fill=(0,0,20,160))
                 if revealed and correct: d_.text((x0+W-170,y+82),"✔" if False else "OK",font=font(LAT,56),fill=(255,255,255,255),anchor="mm")
+        # Visible fact at reveal: silent viewers must see the correction too.
+        if T_rev<=t<T_cta:
+            flines=wrap(q["fact"][lang],42 if lang=="en" else 40)
+            d_.rounded_rectangle([55,1660,W-55,1890],radius=24,fill=(5,12,30,245))
+            for li,ln in enumerate(flines[:3]):
+                d_.text((W//2,1710+li*66),ln,font=font(fp,46),fill=(255,255,255),anchor="mm")
         # countdown
         if T_cd<=t<T_rev:
             idx=int(t-T_cd); frac=(t-T_cd)-idx
@@ -182,4 +188,3 @@ def build(q, lang, out, bgidx=0):
 if __name__=="__main__":
     qs=json.load(open("quiz.json")); q=qs[int(sys.argv[1]) if len(sys.argv)>1 else 0]
     for l in ("en","hi"): print(build(q,l,f"out/{l}"))
-
