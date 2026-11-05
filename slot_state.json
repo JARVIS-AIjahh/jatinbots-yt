@@ -1,5 +1,13 @@
 {
  "guard_installed_slot": 44,
+ "replacement53": {
+  "attempting_at": "2026-11-05T16:49:21.010438+00:00",
+  "inspected_build_run": "42067177916",
+  "old_video_id": "fNopHJ6VwH8",
+  "run_id": "42068357589",
+  "stage": "attempting",
+  "video_sha256": "baf9ea5d0d7c0475db0db7bf9f0c68134bea246c147e0ef8b5aa6c90d83f837c"
+ },
  "slots": {
   "41": {
    "note": "run 41319267293 built gulabi shahar short but never uploaded; artifact 13089225090 held - verified Nov 2",
@@ -94,9 +102,11 @@
   },
   "53": {
    "attempting_at": "2026-11-05T16:30:57.770269+00:00",
+   "excluded_from_publication": true,
    "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
    "last_error_at": "2026-11-05T16:30:57.710599+00:00",
    "posted_at": "2026-11-05T16:33:44.320598+00:00",
+   "publication_hold": "content_error_do_not_publish",
    "run_id": "42065205608",
    "stage": "posted",
    "uploaded_at": "2026-11-05T16:33:42.029445+00:00",
