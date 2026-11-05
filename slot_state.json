@@ -75,7 +75,7 @@
   "51": {
    "attempting_at": "2026-11-04T20:53:29.409897+00:00",
    "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
-   "last_error_at": "2026-11-04T20:53:29.353276+00:00",
+   "last_error_at": "2026-11-05T04:38:47.108302+00:00",
    "note": "run 41910852215 cancelled in apt step before build (job log verified); no upload insert possible - catch-up authorized by user 2026-11-05",
    "resolved_at": "2026-11-05T04:34:14.047973+00:00",
    "resolved_from": "attempting",
