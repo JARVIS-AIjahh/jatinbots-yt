@@ -1,7 +1,9 @@
 {
- "letter": "C",
- "answer": "हॉकी",
- "fact": "हॉकी को राष्ट्रीय खेल कहा जाता है, हालांकि आधिकारिक रूप से कोई खेल घोषित नहीं है।",
- "link": "https://www.youtube.com/shorts/fNopHJ6VwH8",
- "due": "2026-11-05T19:33:44.222446+00:00"
+ "letter": "-",
+ "answer": "कोई आधिकारिक राष्ट्रीय खेल घोषित नहीं है",
+ "fact": "सुधार: हॉकी भारत का आधिकारिक राष्ट्रीय खेल नहीं है। पिछला वीडियो जाँच के लिए Private रखा गया है।",
+ "link": "",
+ "due": "2099-01-01T00:00:00+00:00",
+ "hold": "slot53 content correction pending; do not reveal old hockey answer",
+ "held_video_id": "fNopHJ6VwH8"
 }
