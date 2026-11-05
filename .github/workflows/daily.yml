@@ -17,6 +17,9 @@ on:
       build_only:
         description: "true = build artifact only, no YouTube upload"
         default: "false"
+      dep_route:
+        description: "auto (default) or fallback (skip apt; pinned direct-download deps)"
+        default: "auto"
 concurrency:
   group: daily-video
   cancel-in-progress: false
@@ -67,7 +70,9 @@ jobs:
       - uses: actions/setup-python@v5
         if: ${{ steps.guard.outputs.skip != 'true' }}
         with: { python-version: "3.12" }
-      - if: ${{ steps.guard.outputs.skip != 'true' }}
+      - name: Install dependencies (apt route)
+        id: aptdeps
+        if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.dep_route != 'fallback' }}
         timeout-minutes: 8
         run: |
           ok=0
@@ -81,15 +86,69 @@ jobs:
             echo "::warning::apt attempt $i failed - retrying in 20s"
             sleep 20
           done
-          [ "$ok" -eq 1 ] || { echo "::error::apt install failed after 3 attempts"; exit 1; }
-          ffmpeg -version >/dev/null || { echo "::error::ffmpeg missing after install"; exit 1; }
-          test -f /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf || { echo "::error::NotoSans-Bold.ttf missing after install"; exit 1; }
-          test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf || { echo "::error::NotoSansDevanagari-Bold.ttf missing after install"; exit 1; }
-          dpkg -s fonts-noto-ui-core >/dev/null 2>&1 || { echo "::error::fonts-noto-ui-core missing after install"; exit 1; }
-          dpkg -s libraqm0 >/dev/null 2>&1 || { echo "::error::libraqm0 missing after install"; exit 1; }
-          echo "all required dependencies verified"
+          if [ "$ok" -eq 1 ]; then
+            ok=0
+            if ffmpeg -version >/dev/null && \
+               test -f /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf && \
+               test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf && \
+               dpkg -s fonts-noto-ui-core >/dev/null 2>&1 && \
+               dpkg -s libraqm0 >/dev/null 2>&1; then
+              ok=1
+            fi
+          fi
+          if [ "$ok" -eq 1 ]; then
+            echo "apt_ok=true" >> "$GITHUB_OUTPUT"
+            echo "all required dependencies verified (apt route)"
+          else
+            echo "::warning::apt route failed or incomplete - fallback route (pinned direct download) will run"
+            echo "apt_ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: "Install dependencies (fallback route - pinned direct download)"
+        if: ${{ steps.guard.outputs.skip != 'true' && (github.event.inputs.dep_route == 'fallback' || steps.aptdeps.outputs.apt_ok != 'true') }}
+        timeout-minutes: 6
+        run: |
+          # Second route for when the apt mirror fails. Sources are pinned and sha256-verified:
+          # Noto TTFs from the official notofonts repo at a fixed commit; static ffmpeg from the
+          # pinned imageio-ffmpeg 0.8.1 PyPI wheel. External dependency note: this route still
+          # depends on raw.githubusercontent.com and files.pythonhosted.org availability.
+          cd /tmp
+          NFC=ac9cdcd317b3c34c7578f609189c963c7eeff3c5
+          curl -fsSL --retry 2 --max-time 120 -o NotoSans-Bold.ttf \
+            "https://raw.githubusercontent.com/notofonts/notofonts.github.io/$NFC/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf" \
+            || { echo "::error::fallback download failed: NotoSans-Bold.ttf"; exit 1; }
+          curl -fsSL --retry 2 --max-time 120 -o NotoSansDevanagari-Bold.ttf \
+            "https://raw.githubusercontent.com/notofonts/notofonts.github.io/$NFC/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf" \
+            || { echo "::error::fallback download failed: NotoSansDevanagari-Bold.ttf"; exit 1; }
+          echo "1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913  NotoSans-Bold.ttf" | sha256sum -c - \
+            || { echo "::error::fallback integrity check failed: NotoSans-Bold.ttf"; exit 1; }
+          echo "6a09c8d797cfc803d32cdc731e809424d74cbaff59f503de34ade421a08e5bc2  NotoSansDevanagari-Bold.ttf" | sha256sum -c - \
+            || { echo "::error::fallback integrity check failed: NotoSansDevanagari-Bold.ttf"; exit 1; }
+          sudo mkdir -p /usr/share/fonts/truetype/noto
+          sudo cp NotoSans-Bold.ttf NotoSansDevanagari-Bold.ttf /usr/share/fonts/truetype/noto/
+          curl -fsSL --retry 2 --max-time 240 -o iif.whl \
+            "https://files.pythonhosted.org/packages/de/0f/49292fbef69ee10ebcf97bb741602521caafcc6966d5fa1a2b868cc15655/imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl" \
+            || { echo "::error::fallback download failed: imageio-ffmpeg wheel"; exit 1; }
+          echo "050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda  iif.whl" | sha256sum -c - \
+            || { echo "::error::fallback integrity check failed: imageio-ffmpeg wheel"; exit 1; }
+          pip install --no-index ./iif.whl || { echo "::error::fallback wheel install failed"; exit 1; }
+          FFBIN=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+          "$FFBIN" -version >/dev/null || { echo "::error::fallback ffmpeg binary not runnable"; exit 1; }
+          "$FFBIN" -hide_banner -encoders 2>/dev/null | grep -q libx264 || { echo "::error::fallback ffmpeg lacks libx264"; exit 1; }
+          "$FFBIN" -hide_banner -filters 2>/dev/null | grep -q loudnorm || { echo "::error::fallback ffmpeg lacks loudnorm"; exit 1; }
+          sudo ln -sf "$FFBIN" /usr/local/bin/ffmpeg
+          ffmpeg -version >/dev/null || { echo "::error::ffmpeg not on PATH after fallback"; exit 1; }
+          echo "fallback dependencies installed and verified (notofonts@$NFC, imageio-ffmpeg==0.8.1)"
       - if: ${{ steps.guard.outputs.skip != 'true' }}
         run: pip install edge-tts pillow requests numpy
+      - name: Verify runtime dependencies
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        run: |
+          ffmpeg -version >/dev/null || { echo "::error::ffmpeg missing"; exit 1; }
+          test -f /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf || { echo "::error::NotoSans-Bold.ttf missing"; exit 1; }
+          test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf || { echo "::error::NotoSansDevanagari-Bold.ttf missing"; exit 1; }
+          python -c "import sys; from PIL import features; sys.exit(0 if features.check('raqm') else 1)" \
+            || { echo "::error::PIL raqm (complex text layout) unavailable"; exit 1; }
+          echo "runtime dependencies verified"
       - name: Build quiz video
         if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.target != 'promo' }}
         run: python run.py ${{ github.event.inputs.slot }}
