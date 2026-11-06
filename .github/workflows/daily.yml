@@ -3,9 +3,10 @@ permissions:
   contents: write
 on:
   schedule:
-    - cron: "30 2 * * *"   # 08:00 IST
-    - cron: "30 8 * * *"   # 14:00 IST
-    - cron: "30 14 * * *"  # 20:00 IST
+    # Two guarded opportunities per slot, before the unchanged 09/15/21 Public checks.
+    - cron: "17,47 2 * * *"   # 07:47 and 08:17 IST
+    - cron: "17,47 8 * * *"   # 13:47 and 14:17 IST
+    - cron: "17,47 14 * * *"  # 19:47 and 20:17 IST
   workflow_dispatch:
     inputs:
       target:
@@ -29,6 +30,46 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve intended quiz slot (not delayed execution hour)
+        id: intended
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_SLOT: ${{ github.event.inputs.slot }}
+        run: |
+          python3 - <<'PYRESOLVE'
+          import datetime, os
+          now = datetime.datetime.now(datetime.timezone.utc)
+          ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+          local = now.astimezone(ist)
+          skip = False
+          if os.environ['EVENT_NAME'] == 'schedule':
+              schedule = os.environ['EVENT_SCHEDULE']
+              # Include former expressions so an already queued old cron cannot drift slots.
+              allowed = {'17,47 2 * * *': (2, 0), '17,47 8 * * *': (8, 1),
+                         '17,47 14 * * *': (14, 2), '30 2 * * *': (2, 0),
+                         '30 8 * * *': (8, 1), '30 14 * * *': (14, 2)}
+              if schedule not in allowed:
+                  raise SystemExit('Unrecognized schedule: refusing upload')
+              hour, index = allowed[schedule]
+              minutes = [int(m) for m in schedule.split()[0].split(',')]
+              candidates = [now.replace(hour=hour, minute=m, second=0, microsecond=0)
+                            - datetime.timedelta(days=d) for d in (0, 1) for m in minutes]
+              intended = max(t for t in candidates if t <= now).astimezone(ist)
+              # Do not silently turn a prior-day or prior-slot cron into new content.
+              current_index = 0 if local.hour < 12 else (1 if local.hour < 17 else 2)
+              skip = intended.date() != local.date() or current_index != index
+              date = intended.date()
+          else:
+              index = 0 if local.hour < 12 else (1 if local.hour < 17 else 2)
+              date = local.date()
+          slot = (date - datetime.date(2026, 10, 19)).days * 3 + index
+          if os.environ['EVENT_NAME'] != 'schedule' and os.environ.get('INPUT_SLOT', '').strip():
+              slot = int(os.environ['INPUT_SLOT'])
+          print(f'intended slot={slot} stale_skip={skip} event={os.environ["EVENT_NAME"]}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'slot={slot}\nskip={str(skip).lower()}\n')
+          PYRESOLVE
       - name: Slot guard (duplicate-run prevention)
         id: guard
         env:
@@ -36,6 +77,10 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
+          if [ "${{ steps.intended.outputs.skip }}" = "true" ]; then
+            echo "stale scheduled occurrence - no build/upload/post"
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           # Queued runs may check out a SHA predating the previous run's state commit - refresh it.
           git fetch origin main -q && git checkout origin/main -- slot_state.json 2>/dev/null || true
           if [ "${{ github.event.inputs.build_only }}" = "true" ] || [ "${{ github.event.inputs.target }}" = "promo" ]; then
@@ -43,7 +88,7 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          SLOT="${{ github.event.inputs.slot }}"
+          SLOT="${{ steps.intended.outputs.slot }}"
           if ! python3 slot_state.py check "$SLOT"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -158,7 +203,7 @@ jobs:
           echo "runtime dependencies verified"
       - name: Build quiz video
         if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.target != 'promo' }}
-        run: python run.py ${{ github.event.inputs.slot }}
+        run: python run.py ${{ steps.intended.outputs.slot }}
       - name: Build promo video (manual test)
         if: ${{ github.event.inputs.target == 'promo' }}
         run: python make_promo.py
@@ -179,7 +224,7 @@ jobs:
         if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.build_only != 'true' && github.event.inputs.target != 'promo' }}
         run: |
           VID=$(python3 -c "import glob,json; ids=[json.load(open(f)).get('video_id') for f in glob.glob('out/*/seo.json')]; print(next((i for i in ids if i), ''))")
-          python slot_state.py mark_uploaded "$VID" "${{ github.event.inputs.slot }}"
+          python slot_state.py mark_uploaded "$VID" "${{ steps.intended.outputs.slot }}"
           git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
           git add slot_state.json
           git commit -qm "slot uploaded" || true
@@ -198,13 +243,13 @@ jobs:
           git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
           VID=$(python3 -c "import glob,json; ids=[json.load(open(f)).get('video_id') for f in glob.glob('out/*/seo.json')]; print(next((i for i in ids if i), ''))")
           if grep -q "posted quiz" tg_result.txt && [ -n "$VID" ] && [ -f reveal_pending.json ] && grep -q "$VID" reveal_pending.json; then
-            python slot_state.py mark_posted "${{ github.event.inputs.slot }}"
+            python slot_state.py mark_posted "${{ steps.intended.outputs.slot }}"
             git add slot_state.json reveal_pending.json
             git commit -qm "slot posted, reveal staged" || true
           else
             # post_telegram.py fails soft: no reveal file means no post went out.
             # Durable open repair, watched by the daily flip-check agent.
-            python slot_state.py mark_repair tg_post_pending "${{ github.event.inputs.slot }}"
+            python slot_state.py mark_repair tg_post_pending "${{ steps.intended.outputs.slot }}"
             git add slot_state.json
             git commit -qm "slot uploaded, TG post pending repair" || true
           fi
