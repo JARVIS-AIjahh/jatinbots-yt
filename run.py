@@ -1,5 +1,5 @@
 # JatinBots quiz shorts: 3 runs/day (08:00, 14:00, 20:00 IST). Each run renders ONE short:
-# a global slot counter picks the question and alternates EN/HI, so each slot is a fresh question.
+# a global slot counter picks the question. Channel Shorts default to approved Hindi GK/GS.
 # Uploads stay Private (unaudited API); the daily Studio checks flip them Public automatically.
 import datetime, json, os, sys
 import make_quiz as mq
@@ -19,8 +19,15 @@ if slot_of_day == 2 and os.environ.get("PROMO_LIVE") == "1" and len(sys.argv) <=
     print("built promo", vid); sys.exit(0)
 bank = json.load(open("quiz_bank.json"))
 q = bank[(slot + 3) % len(bank)]  # +3: bank[0..2] already aired Oct 16-18 under the old scheme
-lang = "en" if slot % 2 == 0 else "hi"
+# Channel Shorts: Hindi GK/GS approved Oct29; separate EN live requests do not change this.
+lang = "hi"
 if len(sys.argv) > 2: lang = sys.argv[2]
+# Clarify the Indian-stretch criterion, not total international river length.
+if q["q"]["en"] == "Which is the longest river in India?":
+    q["q"]["en"] = "Which river has the longest stretch within India?"
+    q["q"]["hi"] = "भारत के भीतर लंबाई के आधार पर सबसे लंबी नदी कौन सी है?"
+    q["fact"]["en"] = "The Ganga flows through Uttarakhand, Uttar Pradesh, Bihar, Jharkhand and West Bengal."
+    q["fact"]["hi"] = "गंगा उत्तराखंड, उत्तर प्रदेश, बिहार, झारखंड और पश्चिम बंगाल से होकर बहती है।"
 letters = "ABCD"
 
 
