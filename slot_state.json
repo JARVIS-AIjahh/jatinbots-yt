@@ -6,6 +6,12 @@
   "old_video_id": "lo_PC5KOq6A",
   "run_id": "43268702278",
   "stage": "uploaded",
+  "telegram_link_fix": {
+   "chat_id": "-1003830186143",
+   "message_id": 18,
+   "run_id": "43270096512",
+   "stage": "attempting"
+  },
   "uploaded_at": "2026-11-12T17:22:26.572822+00:00",
   "video_id": "BTgbjWKFT4M",
   "video_sha256": "6e814663f4e4db7afa892a25055383c82dcd4fa2cbb2696822b235d043db35c6"
