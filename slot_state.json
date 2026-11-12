@@ -20,9 +20,10 @@
   "stage": "uploaded",
   "telegram_link_fix": {
    "chat_id": "-1003830186143",
+   "edited_at": "2026-11-12T16:23:15.661168+00:00",
    "message_id": 47,
    "run_id": "43258059934",
-   "stage": "attempting"
+   "stage": "edited"
   },
   "uploaded_at": "2026-11-12T16:03:16.997345+00:00",
   "video_id": "7fO61IpLuhM",
