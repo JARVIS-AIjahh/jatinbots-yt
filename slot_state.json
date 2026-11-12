@@ -12,6 +12,14 @@
   "video_id": "d3ui4jaq3hk",
   "video_sha256": "baf9ea5d0d7c0475db0db7bf9f0c68134bea246c147e0ef8b5aa6c90d83f837c"
  },
+ "replacement74": {
+  "attempting_at": "2026-11-12T16:03:11.706125+00:00",
+  "inspected_build_run": "43253468332",
+  "old_video_id": "fB47KO9ZoxE",
+  "run_id": "43254381723",
+  "stage": "attempting",
+  "video_sha256": "77c857fc1ae8c25efbe0abb1b7072ad4ab6269a4ed362ad30bd140a7dc052d4a"
+ },
  "slots": {
   "41": {
    "note": "run 41319267293 built gulabi shahar short but never uploaded; artifact 13089225090 held - verified Nov 2",
