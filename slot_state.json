@@ -228,9 +228,11 @@
   },
   "74": {
    "attempting_at": "2026-11-12T15:03:24.378324+00:00",
+   "excluded_from_publication": true,
    "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
    "last_error_at": "2026-11-12T15:03:24.328630+00:00",
    "posted_at": "2026-11-12T15:06:16.397354+00:00",
+   "publication_hold": "missing_Latin_glyphs_H2O_do_not_publish",
    "run_id": "43243615472",
    "stage": "posted",
    "uploaded_at": "2026-11-12T15:06:14.347901+00:00",

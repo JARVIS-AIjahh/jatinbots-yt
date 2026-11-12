@@ -20,6 +20,29 @@ def font(p, s):
     if k not in F: F[k]=ImageFont.truetype(p, s)
     return F[k]
 
+
+def draw_text(draw, xy, text, **kw):
+    # Preserve Devanagari shaping; select Noto Sans for Latin runs only.
+    import re
+    face = kw.get("font")
+    if getattr(face, "path", None) != DEV or not re.search(r"[A-Za-z]", text):
+        return draw.text(xy, text, **kw)
+    runs = [(s, font(LAT if re.search(r"[A-Za-z]", s) else DEV, face.size))
+            for s in re.split(r"([A-Za-z][A-Za-z0-9]*)", text) if s]
+    widths = [draw.textlength(s, font=f) for s, f in runs]
+    anchor = kw.pop("anchor", "la")
+    x, y = xy
+    if anchor[0] == "m": x -= sum(widths)/2
+    elif anchor[0] == "r": x -= sum(widths)
+    asc, desc = face.getmetrics()
+    if anchor[1] == "m": y += (asc-desc)/2
+    elif anchor[1] == "a": y += asc
+    elif anchor[1] != "s": raise ValueError("Unsupported mixed-script anchor: "+anchor)
+    for (s, f), width in zip(runs, widths):
+        opts = dict(kw); opts["font"] = f; opts["anchor"] = "ls"
+        draw.text((x, y), s, **opts)
+        x += width
+
 def wrap(text, n):
     if " " not in text: return [text]
     words, lines, cur = text.split(), [], ""
@@ -126,19 +149,19 @@ def build(q, lang, out, bgidx=0):
         t=fi/FPS
         im=photo(t,total,bgidx); d_=ImageDraw.Draw(im,"RGBA")
         # header brand
-        d_.text((W//2,110),"JatinBots",font=font(LAT,56),fill=(250,204,21),anchor="mm")
+        draw_text(d_, (W//2,110),"JatinBots",font=font(LAT,56),fill=(250,204,21),anchor="mm")
         d_.rectangle([0,0,int(W*t/total),12],fill=(250,204,21))
         # hook
         if t<T_q+0.2:
             s=pop((t-T_hook)/0.5); a=int(255*(1-ease((t-(T_q-0.4))/0.5)))
             size=int(130*max(s,0.01))
-            if a>0: d_.text((W//2,H//2),cfg["hook"],font=font(fp,max(size,10)),fill=(255,255,255,a),anchor="mm")
+            if a>0: draw_text(d_, (W//2,H//2),cfg["hook"],font=font(fp,max(size,10)),fill=(255,255,255,a),anchor="mm")
         # question
         if t>=T_q:
             k=ease((t-T_q)/0.5); yq=420-int((1-k)*80)
             d_.rounded_rectangle([60,yq-60+0,W-60,yq+len(qlines)*95+40],radius=40,fill=(255,255,255,int(40*k)))
             for li,ln in enumerate(qlines):
-                d_.text((W//2,yq+40+li*95),ln,font=font(fp,70),fill=(255,255,255,int(255*k)),anchor="mm",stroke_width=2,stroke_fill=(0,0,20,int(200*k)))
+                draw_text(d_, (W//2,yq+40+li*95),ln,font=font(fp,70),fill=(255,255,255,int(255*k)),anchor="mm",stroke_width=2,stroke_fill=(0,0,20,int(200*k)))
         # options
         if t>=T_opts:
             for i,o in enumerate(q["opts"][lang]):
@@ -156,22 +179,22 @@ def build(q, lang, out, bgidx=0):
                 if revealed and correct: grow=int(10*math.sin((t-T_rev)*8)+10)
                 d_.rounded_rectangle([x0-grow,y-grow,x0+W-120+grow,y+160+grow],radius=36,fill=fill,outline=outline,width=4)
                 d_.ellipse([x0+25,y+30,x0+125,y+130],fill=(250,204,21,255))
-                d_.text((x0+75,y+82),letters[i],font=font(LAT,64),fill=(20,20,60),anchor="mm")
+                draw_text(d_, (x0+75,y+82),letters[i],font=font(LAT,64),fill=(20,20,60),anchor="mm")
                 tc=(255,255,255,255) if not revealed or correct else (255,255,255,90)
-                d_.text((x0+160,y+82+(24 if fp==DEV else 0)),o,font=font(fp,64),fill=tc,anchor=("ls" if fp==DEV else "lm"),stroke_width=2,stroke_fill=(0,0,20,160))
-                if revealed and correct: d_.text((x0+W-170,y+82),"✔" if False else "OK",font=font(LAT,56),fill=(255,255,255,255),anchor="mm")
+                draw_text(d_, (x0+160,y+82+(24 if fp==DEV else 0)),o,font=font(fp,64),fill=tc,anchor=("ls" if fp==DEV else "lm"),stroke_width=2,stroke_fill=(0,0,20,160))
+                if revealed and correct: draw_text(d_, (x0+W-170,y+82),"✔" if False else "OK",font=font(LAT,56),fill=(255,255,255,255),anchor="mm")
         # Visible fact at reveal: silent viewers must see the correction too.
         if T_rev<=t<T_cta:
             flines=wrap(q["fact"][lang],42 if lang=="en" else 40)
             d_.rounded_rectangle([55,1660,W-55,1890],radius=24,fill=(5,12,30,245))
             for li,ln in enumerate(flines[:3]):
-                d_.text((W//2,1710+li*66),ln,font=font(fp,46),fill=(255,255,255),anchor="mm")
+                draw_text(d_, (W//2,1710+li*66),ln,font=font(fp,46),fill=(255,255,255),anchor="mm")
         # countdown
         if T_cd<=t<T_rev:
             idx=int(t-T_cd); frac=(t-T_cd)-idx
             sz=int(260*(1.35-0.35*ease(frac*2))); cx,cy=W//2,1760
             d_.arc([cx-150,cy-150,cx+150,cy+150],-90,-90+360*(1-frac),fill=(250,204,21,255),width=16)
-            d_.text((cx,cy),cfg["t3"][idx],font=font(LAT,min(sz,200)),fill=(255,255,255,255),anchor="mm")
+            draw_text(d_, (cx,cy),cfg["t3"][idx],font=font(LAT,min(sz,200)),fill=(255,255,255,255),anchor="mm")
         # reveal flash
         if T_rev<=t<T_rev+0.25:
             d_.rectangle([0,0,W,H],fill=(255,255,255,int(160*(1-(t-T_rev)/0.25))))
@@ -180,8 +203,8 @@ def build(q, lang, out, bgidx=0):
             k=ease((t-T_cta)/0.4)
             d_.rectangle([0,0,W,H],fill=(10,10,40,int(215*k)))
             for li,ln in enumerate(wrap(cfg["cta"],20)):
-                d_.text((W//2,H//2-60+li*110),ln,font=font(fp,int(80*pop((t-T_cta)/0.5))+1),fill=(250,204,21,255),anchor="mm")
-            d_.text((W//2,H//2+200),"@JatinBots",font=font(LAT,70),fill=(255,255,255,255),anchor="mm")
+                draw_text(d_, (W//2,H//2-60+li*110),ln,font=font(fp,int(80*pop((t-T_cta)/0.5))+1),fill=(250,204,21,255),anchor="mm")
+            draw_text(d_, (W//2,H//2+200),"@JatinBots",font=font(LAT,70),fill=(255,255,255,255),anchor="mm")
         p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait(); return vid
 
