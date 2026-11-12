@@ -10,6 +10,14 @@
   "video_id": "BTgbjWKFT4M",
   "video_sha256": "6e814663f4e4db7afa892a25055383c82dcd4fa2cbb2696822b235d043db35c6"
  },
+ "replacement47": {
+  "attempting_at": "2026-11-12T17:24:29.089456+00:00",
+  "inspected_build_run": "43267685345",
+  "old_video_id": "FnVDWDX1It4",
+  "run_id": "43269060568",
+  "stage": "attempting",
+  "video_sha256": "bdeb48ed042a09f553de8dfc4b1c4b9809a5fb12add7e3210ac37a098fb8c59f"
+ },
  "replacement53": {
   "attempting_at": "2026-11-05T16:49:21.010438+00:00",
   "inspected_build_run": "42067177916",
