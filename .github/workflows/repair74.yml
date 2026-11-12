@@ -74,3 +74,69 @@ jobs:
       run: "git config user.email agent@jatinbots.local\ngit config user.name 'JatinBots Agent'\npython3 - <<'PYTG'\nimport os,json,html,datetime,subprocess,requests\np='slot_state.json';s=json.load(open(p));r=s['replacement74']\nassert r['video_id']=='7fO61IpLuhM' and r['stage']=='uploaded'\nassert s['slots']['74']['video_id']=='fB47KO9ZoxE' and s['slots']['74']['excluded_from_publication']\nassert not r.get('telegram_link_fix'), 'Already attempted; inspect before any retry'\nq=json.load(open('quiz_bank.json'))[19];assert q['q']['hi']=='H2O को आमतौर पर क्या कहते हैं?'\ne=html.escape\nopts='\\n'.join(f\"{['\U0001F170','\U0001F171','\U0001F172','\U0001F173'][i]} {e(o)}\" for i,o in enumerate(q['opts']['hi']))\nmsg=(f\"<b>\U0001F3AF JatinBots Daily Quiz</b>\\n\\n❓ {e(q['q']['hi'])}\\n\\n{opts}\\n\\n\"\n     f\"\U0001F4FA Short dekho: https://www.youtube.com/shorts/7fO61IpLuhM\\n\"\n     f\"\U0001F514 Roz 3 naye quiz - JatinBots YT par subscribe karo!\\n\\n\"\n     f\"(Answer 3 ghante baad\
         \ isi channel par reveal hoga ⏳)\")\ndef save(message):\n json.dump(s,open(p,'w'),ensure_ascii=False,indent=1,sort_keys=True)\n for cmd in (['git','add',p],['git','commit','-m',message],['git','push']):subprocess.run(cmd,check=True)\nr['telegram_link_fix']={'stage':'attempting','chat_id':'-1003830186143','message_id':47,'run_id':os.environ['GITHUB_RUN_ID']}\nsave('Checkpoint Telegram message47 link-only repair')\nz=requests.post('https://api.telegram.org/bot'+os.environ['TG_BOT_TOKEN']+'/editMessageText',json={'chat_id':-1003830186143,'message_id':47,'text':msg,'parse_mode':'HTML','disable_web_page_preview':False},timeout=30).json()\nif not z.get('ok'):raise RuntimeError('Telegram edit failed: '+str(z.get('description')))\nm=z['result'];assert m['message_id']==47 and m['chat']['id']==-1003830186143\nassert 'https://www.youtube.com/shorts/7fO61IpLuhM' in m['text'] and 'fB47KO9ZoxE' not in m['text']\nr['telegram_link_fix'].update(stage='edited',edited_at=datetime.datetime.now(datetime.timezone.utc).isoformat())\n\
         save('Telegram message47 corrected to verified Public replacement')\nprint(json.dumps({'message_id':m['message_id'],'chat_id':m['chat']['id'],'text':m['text'],'entities':m.get('entities'),'edit_date':m.get('edit_date')},ensure_ascii=False))\n\nPYTG"
+    - name: Install verified renderer dependencies
+      if: ${{ inputs.phase == 'build-old' }}
+      run: "# Second route for when the apt mirror fails. Sources are pinned and sha256-verified:\n# Noto TTFs from the official notofonts repo at a fixed commit; static ffmpeg from the\n# pinned imageio-ffmpeg 0.8.1 PyPI wheel. External dependency note: this route still\n# depends on raw.githubusercontent.com and files.pythonhosted.org availability.\ncd /tmp\nNFC=ac9cdcd317b3c34c7578f609189c963c7eeff3c5\ncurl -fsSL --retry 2 --max-time 120 -o NotoSans-Bold.ttf \\\n  \"https://raw.githubusercontent.com/notofonts/notofonts.github.io/$NFC/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf\" \\\n  || { echo \"::error::fallback download failed: NotoSans-Bold.ttf\"; exit 1; }\ncurl -fsSL --retry 2 --max-time 120 -o NotoSansDevanagari-Bold.ttf \\\n  \"https://raw.githubusercontent.com/notofonts/notofonts.github.io/$NFC/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf\" \\\n  || { echo \"::error::fallback download failed: NotoSansDevanagari-Bold.ttf\"; exit 1; }\necho \"1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913\
+        \  NotoSans-Bold.ttf\" | sha256sum -c - \\\n  || { echo \"::error::fallback integrity check failed: NotoSans-Bold.ttf\"; exit 1; }\necho \"6a09c8d797cfc803d32cdc731e809424d74cbaff59f503de34ade421a08e5bc2  NotoSansDevanagari-Bold.ttf\" | sha256sum -c - \\\n  || { echo \"::error::fallback integrity check failed: NotoSansDevanagari-Bold.ttf\"; exit 1; }\nsudo mkdir -p /usr/share/fonts/truetype/noto\nsudo cp NotoSans-Bold.ttf NotoSansDevanagari-Bold.ttf /usr/share/fonts/truetype/noto/\ncurl -fsSL --retry 2 --max-time 240 -o imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl \\\n  \"https://files.pythonhosted.org/packages/de/0f/49292fbef69ee10ebcf97bb741602521caafcc6966d5fa1a2b868cc15655/imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl\" \\\n  || { echo \"::error::fallback download failed: imageio-ffmpeg wheel\"; exit 1; }\necho \"050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda  imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl\" | sha256sum -c - \\\n\
+        \  || { echo \"::error::fallback integrity check failed: imageio-ffmpeg wheel\"; exit 1; }\npip install --no-index ./imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl || { echo \"::error::fallback wheel install failed\"; exit 1; }\nFFBIN=$(python -c \"import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())\")\n\"$FFBIN\" -version >/dev/null || { echo \"::error::fallback ffmpeg binary not runnable\"; exit 1; }\n\"$FFBIN\" -hide_banner -encoders 2>/dev/null | grep -q libx264 || { echo \"::error::fallback ffmpeg lacks libx264\"; exit 1; }\n\"$FFBIN\" -hide_banner -filters 2>/dev/null | grep -q loudnorm || { echo \"::error::fallback ffmpeg lacks loudnorm\"; exit 1; }\nsudo ln -sf \"$FFBIN\" /usr/local/bin/ffmpeg\nffmpeg -version >/dev/null || { echo \"::error::ffmpeg not on PATH after fallback\"; exit 1; }\necho \"fallback dependencies installed and verified (notofonts@$NFC, imageio-ffmpeg==0.8.1)\"\n\npip install edge-tts pillow numpy\n"
+    - name: Render inspected replacements45 and47
+      if: ${{ inputs.phase == 'build-old' }}
+      run: 'python -c "import make_quiz; assert hasattr(make_quiz,''draw_text'')"
+
+        python run.py 45 hi
+
+        mv out old45
+
+        python run.py 47 hi
+
+        mv out old47
+
+        sha256sum old45/hi/video_hi.mp4 old47/hi/video_hi.mp4'
+    - uses: actions/upload-artifact@v4
+      if: ${{ inputs.phase == 'build-old' }}
+      with:
+        name: corrected45
+        path: old45/
+        retention-days: 7
+    - uses: actions/upload-artifact@v4
+      if: ${{ inputs.phase == 'build-old' }}
+      with:
+        name: corrected47
+        path: old47/
+        retention-days: 7
+    - uses: actions/download-artifact@v4
+      if: ${{ inputs.phase == 'upload-45' }}
+      with:
+        name: corrected45
+        path: inspected
+        run-id: ${{ inputs.inspected_run }}
+        github-token: ${{ github.token }}
+    - name: Upload inspected replacement45 once
+      if: ${{ inputs.phase == 'upload-45' }}
+      env:
+        YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+        YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        EXPECTED_SHA: ${{ inputs.sha256 }}
+        INSPECTED_RUN: ${{ inputs.inspected_run }}
+      run: "git config user.email agent@jatinbots.local\ngit config user.name 'JatinBots Agent'\npython3 - <<'PYUPLOAD'\nimport os,json,hashlib,datetime,subprocess,requests\np='slot_state.json';s=json.load(open(p));e=s['slots']['45']\nassert e['video_id']=='lo_PC5KOq6A' and e['stage']=='posted'\nassert 'replacement45' not in s, 'Replacement already attempted: inspect, never retry blindly'\nv='inspected/hi/video_hi.mp4';meta=json.load(open('inspected/hi/seo.json'))\nassert hashlib.sha256(open(v,'rb').read()).hexdigest()==os.environ['EXPECTED_SHA']\nassert meta['lang']=='hi' and meta['question']['q']['hi']=='H2O को आमतौर पर क्या कहते हैं?'\nassert meta['question']['correct']==1 and meta['question']['opts']['hi'][1]=='पानी'\ndef save(msg):\n json.dump(s,open(p,'w'),ensure_ascii=False,indent=1,sort_keys=True)\n subprocess.run(['git','add',p],check=True)\n subprocess.run(['git','commit','-m',msg],check=True)\n subprocess.run(['git','push'],check=True)\nnow=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()\n\
+        s['replacement45']={'stage':'attempting','old_video_id':e['video_id'],'inspected_build_run':os.environ['INSPECTED_RUN'],'video_sha256':os.environ['EXPECTED_SHA'],'attempting_at':now(),'run_id':os.environ['GITHUB_RUN_ID']}\nsave('slot45 inspected replacement attempt; original unchanged')\nr=requests.post('https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=30);r.raise_for_status();tok=r.json()['access_token']\nh={'Authorization':'Bearer '+tok}\nsnippet={'title':meta['title'],'description':meta['description'],'tags':meta['tags']+['slot45-corrected'],'categoryId':'27','defaultLanguage':'hi','defaultAudioLanguage':'hi'}\nr=requests.post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',headers={**h,'Content-Type':'application/json','X-Upload-Content-Type':'video/mp4'},json={'snippet':snippet,'status':{'privacyStatus':'private','selfDeclaredMadeForKids':False}},timeout=60);r.raise_for_status()\n\
+        with open(v,'rb') as f: r=requests.put(r.headers['Location'],headers={**h,'Content-Type':'video/mp4'},data=f,timeout=180)\nr.raise_for_status();j=r.json();assert j['snippet']['channelId']=='UChy6IZjo3KV1RPeU9EkdI7A'\ns['replacement45'].update(stage='uploaded',video_id=j['id'],uploaded_at=now())\nsave('slot45 corrected replacement upload checkpoint');print('corrected uploaded',j['id'],flush=True)\n# No duplicate Telegram quiz: original Telegram text was correct. Main handles any link correction separately.\n\nPYUPLOAD"
+    - uses: actions/download-artifact@v4
+      if: ${{ inputs.phase == 'upload-47' }}
+      with:
+        name: corrected47
+        path: inspected
+        run-id: ${{ inputs.inspected_run }}
+        github-token: ${{ github.token }}
+    - name: Upload inspected replacement47 once
+      if: ${{ inputs.phase == 'upload-47' }}
+      env:
+        YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+        YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        EXPECTED_SHA: ${{ inputs.sha256 }}
+        INSPECTED_RUN: ${{ inputs.inspected_run }}
+      run: "git config user.email agent@jatinbots.local\ngit config user.name 'JatinBots Agent'\npython3 - <<'PYUPLOAD'\nimport os,json,hashlib,datetime,subprocess,requests\np='slot_state.json';s=json.load(open(p));e=s['slots']['47']\nassert e['video_id']=='FnVDWDX1It4' and e['stage']=='posted'\nassert 'replacement47' not in s, 'Replacement already attempted: inspect, never retry blindly'\nv='inspected/hi/video_hi.mp4';meta=json.load(open('inspected/hi/seo.json'))\nassert hashlib.sha256(open(v,'rb').read()).hexdigest()==os.environ['EXPECTED_SHA']\nassert meta['lang']=='hi' and meta['question']['q']['hi']=='हमें सूर्य की रोशनी से कौन सा विटामिन मिलता है?'\nassert meta['question']['correct']==3 and meta['question']['opts']['hi'][3]=='विटामिन D'\ndef save(msg):\n json.dump(s,open(p,'w'),ensure_ascii=False,indent=1,sort_keys=True)\n subprocess.run(['git','add',p],check=True)\n subprocess.run(['git','commit','-m',msg],check=True)\n subprocess.run(['git','push'],check=True)\nnow=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()\n\
+        s['replacement47']={'stage':'attempting','old_video_id':e['video_id'],'inspected_build_run':os.environ['INSPECTED_RUN'],'video_sha256':os.environ['EXPECTED_SHA'],'attempting_at':now(),'run_id':os.environ['GITHUB_RUN_ID']}\nsave('slot47 inspected replacement attempt; original unchanged')\nr=requests.post('https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=30);r.raise_for_status();tok=r.json()['access_token']\nh={'Authorization':'Bearer '+tok}\nsnippet={'title':meta['title'],'description':meta['description'],'tags':meta['tags']+['slot47-corrected'],'categoryId':'27','defaultLanguage':'hi','defaultAudioLanguage':'hi'}\nr=requests.post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',headers={**h,'Content-Type':'application/json','X-Upload-Content-Type':'video/mp4'},json={'snippet':snippet,'status':{'privacyStatus':'private','selfDeclaredMadeForKids':False}},timeout=60);r.raise_for_status()\n\
+        with open(v,'rb') as f: r=requests.put(r.headers['Location'],headers={**h,'Content-Type':'video/mp4'},data=f,timeout=180)\nr.raise_for_status();j=r.json();assert j['snippet']['channelId']=='UChy6IZjo3KV1RPeU9EkdI7A'\ns['replacement47'].update(stage='uploaded',video_id=j['id'],uploaded_at=now())\nsave('slot47 corrected replacement upload checkpoint');print('corrected uploaded',j['id'],flush=True)\n# No duplicate Telegram quiz: original Telegram text was correct. Main handles any link correction separately.\n\nPYUPLOAD"
