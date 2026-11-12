@@ -23,6 +23,12 @@
   "old_video_id": "FnVDWDX1It4",
   "run_id": "43269060568",
   "stage": "uploaded",
+  "telegram_link_fix": {
+   "chat_id": "-1003830186143",
+   "message_id": 20,
+   "run_id": "43270231629",
+   "stage": "attempting"
+  },
   "uploaded_at": "2026-11-12T17:24:33.420636+00:00",
   "video_id": "gM2i4FzCTl8",
   "video_sha256": "bdeb48ed042a09f553de8dfc4b1c4b9809a5fb12add7e3210ac37a098fb8c59f"
