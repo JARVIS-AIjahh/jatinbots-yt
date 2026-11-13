@@ -308,6 +308,13 @@
    "stage": "posted",
    "uploaded_at": "2026-11-13T09:05:38.542654+00:00",
    "video_id": "SoouW8Pb5Zs"
+  },
+  "77": {
+   "attempting_at": "2026-11-13T15:03:10.642013+00:00",
+   "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
+   "last_error_at": "2026-11-13T15:03:10.592804+00:00",
+   "run_id": "43448640150",
+   "stage": "attempting"
   }
  }
 }
