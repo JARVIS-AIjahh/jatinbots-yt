@@ -128,14 +128,17 @@ def build(q, lang, out, bgidx=0):
         mp3=f"{out}/{k}.mp3"; asyncio.run(tts(v,cfg["voice"],mp3)); aud[k]=to_wav(mp3)
     d=lambda k: len(aud[k])/SR
     # timeline
-    T_hook=0; T_q=1.6; T_opts=T_q+d("q")+0.4; T_cd=T_opts+d("opts")+0.5
-    T_rev=T_cd+3.0; T_cta=T_rev+max(d("ans")+0.5,7.0); total=T_cta+2.2
+    # Approved Nov14 opening/pacing test: no intro, no dead CTA hold.
+    T_hook=0; T_q=0; T_opts=d("q")+0.1; T_cd=T_opts+d("opts")+0.1
+    T_rev=T_cd+3.0
+    T_cta=max(15.0,T_rev+0.2+d("ans")+0.3); total=T_cta+0.4
+    if total>35: raise ValueError("Quiz exceeds approved test duration")
     # audio
     buf=music(total)*0.55
-    put(buf,aud["q"],T_q); put(buf,aud["opts"],T_opts); put(buf,aud["ans"],T_rev+0.6)
+    put(buf,aud["q"],T_q); put(buf,aud["opts"],T_opts); put(buf,aud["ans"],T_rev+0.2)
     for i in range(3): put(buf,tick(880 if i<2 else 1100),T_cd+i)
-    put(buf,ding(),T_rev); put(buf,whoosh(),0.05); put(buf,whoosh(),T_q-0.1)
-    for i in range(4): put(buf,whoosh(0.18),T_opts+0.3+i*0.35,0.7)
+    put(buf,ding(),T_rev)
+    
     buf=np.tanh(buf*1.3)*0.9
     wav=f"{out}/mix.wav"
     with wave.open(wav,"wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((buf*32767).astype(np.int16).tobytes())
@@ -147,25 +150,28 @@ def build(q, lang, out, bgidx=0):
     qlines=wrap(q["q"][lang], cfg["wrap"]+4)
     for fi in range(N):
         t=fi/FPS
-        im=photo(t,total,bgidx); d_=ImageDraw.Draw(im,"RGBA")
+        # Plain background for every frame, with a short clean loop return.
+        im=Image.new("RGB",(W,H),(10,18,35)); d_=ImageDraw.Draw(im,"RGBA")
+        loop_end=t>=T_cta
+        if loop_end: t=0.0
         # header brand
         draw_text(d_, (W//2,110),"JatinBots",font=font(LAT,56),fill=(250,204,21),anchor="mm")
         d_.rectangle([0,0,int(W*t/total),12],fill=(250,204,21))
         # hook
-        if t<T_q+0.2:
+        if False:
             s=pop((t-T_hook)/0.5); a=int(255*(1-ease((t-(T_q-0.4))/0.5)))
             size=int(130*max(s,0.01))
             if a>0: draw_text(d_, (W//2,H//2),cfg["hook"],font=font(fp,max(size,10)),fill=(255,255,255,a),anchor="mm")
         # question
         if t>=T_q:
-            k=ease((t-T_q)/0.5); yq=420-int((1-k)*80)
+            k=1.0; yq=420
             d_.rounded_rectangle([60,yq-60+0,W-60,yq+len(qlines)*95+40],radius=40,fill=(255,255,255,int(40*k)))
             for li,ln in enumerate(qlines):
                 draw_text(d_, (W//2,yq+40+li*95),ln,font=font(fp,70),fill=(255,255,255,int(255*k)),anchor="mm",stroke_width=2,stroke_fill=(0,0,20,int(200*k)))
         # options
-        if t>=T_opts:
+        if True:
             for i,o in enumerate(q["opts"][lang]):
-                st=T_opts+0.3+i*0.35; k=ease((t-st)/0.4)
+                st=0; k=1.0
                 if k<=0: continue
                 y=860+i*200; x0=60+int((1-k)*(W if i%2 else -W))
                 correct = i==q["correct"]; revealed = t>=T_rev
@@ -199,7 +205,7 @@ def build(q, lang, out, bgidx=0):
         if T_rev<=t<T_rev+0.25:
             d_.rectangle([0,0,W,H],fill=(255,255,255,int(160*(1-(t-T_rev)/0.25))))
         # cta
-        if t>=T_cta:
+        if False:
             k=ease((t-T_cta)/0.4)
             d_.rectangle([0,0,W,H],fill=(10,10,40,int(215*k)))
             for li,ln in enumerate(wrap(cfg["cta"],20)):
