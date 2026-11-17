@@ -155,7 +155,8 @@ jobs:
         assert 'https://www.youtube.com/shorts/teH7fCfk3no' in m['text'] and 'ku_tWI44VFs'\
         \ not in m['text']\nr['telegram_link_fix'].update(stage='edited',edited_at=datetime.datetime.now(datetime.timezone.utc).isoformat())\n\
         save('Telegram message77 corrected to verified Public replacement')\npending=json.load(open('reveal_pending.json'));\
-        \ assert len(pending)==1 and pending[0]['idx']==89; pending[0]['link']='https://www.youtube.com/shorts/teH7fCfk3no';\
+        \ assert pending['link']=='https://www.youtube.com/shorts/ku_tWI44VFs' and\
+        \ pending['letter']=='C'; pending['link']='https://www.youtube.com/shorts/teH7fCfk3no';\
         \ json.dump(pending,open('reveal_pending.json','w'),ensure_ascii=False,indent=1);\
         \ subprocess.run(['git','add','reveal_pending.json'],check=True); subprocess.run(['git','commit','-m','Point\
         \ pending89 answer to inspected correction'],check=True); subprocess.run(['git','push'],check=True)\n\
