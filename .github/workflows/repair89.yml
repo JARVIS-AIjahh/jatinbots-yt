@@ -1,0 +1,131 @@
+name: repair-slot89-inspected
+'on':
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: build or upload
+        default: build
+        required: true
+      inspected_run:
+        description: Verified build run ID for upload
+        default: ''
+      sha256:
+        description: Inspected video hash for upload
+        default: ''
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+    - run: git pull --ff-only
+    - name: Install requests
+      run: pip install requests
+    - name: Hold original and verify corrected wording
+      if: ${{ inputs.phase == 'build' }}
+      run: 'python - <<''PYVERIFY''
+
+        import json
+
+        s=json.load(open(''slot_state.json''));assert s[''slots''][''89''][''video_id'']==''ku_tWI44VFs''
+        and s[''slots''][''89''][''excluded_from_publication'']
+
+        q=json.load(open(''quiz_bank.json''))[5];assert q[''q''][''hi'']==''प्रकाश
+        संश्लेषण के लिए पौधे हवा से कौन सी गैस लेते हैं?''
+
+        PYVERIFY
+
+        '
+    - name: Install verified renderer dependencies
+      if: ${{ inputs.phase == 'build' }}
+      run: "# Second route for when the apt mirror fails. Sources are pinned and sha256-verified:\n\
+        # Noto TTFs from the official notofonts repo at a fixed commit; static ffmpeg\
+        \ from the\n# pinned imageio-ffmpeg 0.8.1 PyPI wheel. External dependency\
+        \ note: this route still\n# depends on raw.githubusercontent.com and files.pythonhosted.org\
+        \ availability.\ncd /tmp\nNFC=ac9cdcd317b3c34c7578f609189c963c7eeff3c5\ncurl\
+        \ -fsSL --retry 2 --max-time 120 -o NotoSans-Bold.ttf \\\n  \"https://raw.githubusercontent.com/notofonts/notofonts.github.io/$NFC/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf\"\
+        \ \\\n  || { echo \"::error::fallback download failed: NotoSans-Bold.ttf\"\
+        ; exit 1; }\ncurl -fsSL --retry 2 --max-time 120 -o NotoSansDevanagari-Bold.ttf\
+        \ \\\n  \"https://raw.githubusercontent.com/notofonts/notofonts.github.io/$NFC/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf\"\
+        \ \\\n  || { echo \"::error::fallback download failed: NotoSansDevanagari-Bold.ttf\"\
+        ; exit 1; }\necho \"1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913\
+        \  NotoSans-Bold.ttf\" | sha256sum -c - \\\n  || { echo \"::error::fallback\
+        \ integrity check failed: NotoSans-Bold.ttf\"; exit 1; }\necho \"6a09c8d797cfc803d32cdc731e809424d74cbaff59f503de34ade421a08e5bc2\
+        \  NotoSansDevanagari-Bold.ttf\" | sha256sum -c - \\\n  || { echo \"::error::fallback\
+        \ integrity check failed: NotoSansDevanagari-Bold.ttf\"; exit 1; }\nsudo mkdir\
+        \ -p /usr/share/fonts/truetype/noto\nsudo cp NotoSans-Bold.ttf NotoSansDevanagari-Bold.ttf\
+        \ /usr/share/fonts/truetype/noto/\ncurl -fsSL --retry 2 --max-time 240 -o\
+        \ imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl \\\n  \"https://files.pythonhosted.org/packages/de/0f/49292fbef69ee10ebcf97bb741602521caafcc6966d5fa1a2b868cc15655/imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl\"\
+        \ \\\n  || { echo \"::error::fallback download failed: imageio-ffmpeg wheel\"\
+        ; exit 1; }\necho \"050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda\
+        \  imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl\" | sha256sum -c\
+        \ - \\\n  || { echo \"::error::fallback integrity check failed: imageio-ffmpeg\
+        \ wheel\"; exit 1; }\npip install --no-index ./imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl\
+        \ || { echo \"::error::fallback wheel install failed\"; exit 1; }\nFFBIN=$(python\
+        \ -c \"import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())\")\n\"\
+        $FFBIN\" -version >/dev/null || { echo \"::error::fallback ffmpeg binary not\
+        \ runnable\"; exit 1; }\n\"$FFBIN\" -hide_banner -encoders 2>/dev/null | grep\
+        \ -q libx264 || { echo \"::error::fallback ffmpeg lacks libx264\"; exit 1;\
+        \ }\n\"$FFBIN\" -hide_banner -filters 2>/dev/null | grep -q loudnorm || {\
+        \ echo \"::error::fallback ffmpeg lacks loudnorm\"; exit 1; }\nsudo ln -sf\
+        \ \"$FFBIN\" /usr/local/bin/ffmpeg\nffmpeg -version >/dev/null || { echo \"\
+        ::error::ffmpeg not on PATH after fallback\"; exit 1; }\necho \"fallback dependencies\
+        \ installed and verified (notofonts@$NFC, imageio-ffmpeg==0.8.1)\"\n\npip\
+        \ install edge-tts pillow numpy\n"
+    - name: Build corrected Hindi slot89
+      if: ${{ inputs.phase == 'build' }}
+      run: 'python run.py 89 hi
+
+        sha256sum out/hi/video_hi.mp4'
+    - uses: actions/upload-artifact@v4
+      if: ${{ inputs.phase == 'build' }}
+      with:
+        name: corrected89
+        path: out/
+        retention-days: 7
+    - uses: actions/download-artifact@v4
+      if: ${{ inputs.phase == 'upload' }}
+      with:
+        name: corrected89
+        path: inspected
+        run-id: ${{ inputs.inspected_run }}
+        github-token: ${{ github.token }}
+    - name: Upload inspected replacement89 once
+      if: ${{ inputs.phase == 'upload' }}
+      env:
+        YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+        YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        EXPECTED_SHA: ${{ inputs.sha256 }}
+        INSPECTED_RUN: ${{ inputs.inspected_run }}
+      run: "git config user.email agent@jatinbots.local\ngit config user.name 'JatinBots\
+        \ Agent'\npython3 - <<'PYUPLOAD'\nimport os,json,hashlib,datetime,subprocess,requests\n\
+        p='slot_state.json';s=json.load(open(p));e=s['slots']['89']\nassert e['video_id']=='ku_tWI44VFs'\
+        \ and e['stage']=='posted' and e.get('excluded_from_publication')\nassert\
+        \ 'replacement89' not in s, 'Replacement already attempted: inspect, never\
+        \ retry blindly'\nv='inspected/hi/video_hi.mp4';meta=json.load(open('inspected/hi/seo.json'))\n\
+        assert hashlib.sha256(open(v,'rb').read()).hexdigest()==os.environ['EXPECTED_SHA']\n\
+        assert meta['lang']=='hi' and meta['question']['q']['hi']=='प्रकाश संश्लेषण\
+        \ के लिए पौधे हवा से कौन सी गैस लेते हैं?'\nassert meta['question']['correct']==2\
+        \ and meta['question']['opts']['hi'][2]=='कार्बन डाइऑक्साइड'\ndef save(msg):\n\
+        \ json.dump(s,open(p,'w'),ensure_ascii=False,indent=1,sort_keys=True)\n subprocess.run(['git','add',p],check=True)\n\
+        \ subprocess.run(['git','commit','-m',msg],check=True)\n subprocess.run(['git','push'],check=True)\n\
+        now=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()\ns['replacement89']={'stage':'attempting','old_video_id':e['video_id'],'inspected_build_run':os.environ['INSPECTED_RUN'],'video_sha256':os.environ['EXPECTED_SHA'],'attempting_at':now(),'run_id':os.environ['GITHUB_RUN_ID']}\n\
+        save('slot89 inspected replacement attempt; original remains held Private')\n\
+        r=requests.post('https://oauth2.googleapis.com/token',data={'client_id':os.environ['YT_CLIENT_ID'],'client_secret':os.environ['YT_CLIENT_SECRET'],'refresh_token':os.environ['YT_REFRESH_TOKEN'],'grant_type':'refresh_token'},timeout=30);r.raise_for_status();tok=r.json()['access_token']\n\
+        h={'Authorization':'Bearer '+tok}\nsnippet={'title':meta['title'],'description':meta['description'],'tags':meta['tags']+['slot89-corrected'],'categoryId':'27','defaultLanguage':'hi','defaultAudioLanguage':'hi'}\n\
+        r=requests.post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',headers={**h,'Content-Type':'application/json','X-Upload-Content-Type':'video/mp4'},json={'snippet':snippet,'status':{'privacyStatus':'private','selfDeclaredMadeForKids':False}},timeout=60);r.raise_for_status()\n\
+        with open(v,'rb') as f: r=requests.put(r.headers['Location'],headers={**h,'Content-Type':'video/mp4'},data=f,timeout=180)\n\
+        r.raise_for_status();j=r.json();assert j['snippet']['channelId']=='UChy6IZjo3KV1RPeU9EkdI7A'\n\
+        s['replacement89'].update(stage='uploaded',video_id=j['id'],uploaded_at=now())\n\
+        save('slot89 corrected replacement upload checkpoint');print('corrected uploaded',j['id'],flush=True)\n\
+        # No duplicate Telegram quiz: original Telegram text was correct. Main handles\
+        \ any link correction separately.\n\nPYUPLOAD"
