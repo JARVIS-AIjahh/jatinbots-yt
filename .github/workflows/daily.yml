@@ -3,10 +3,16 @@ permissions:
   contents: write
 on:
   schedule:
-    # Two guarded opportunities per slot, before the unchanged 09/15/21 Public checks.
-    - cron: "17,47 2 * * *"   # 07:47 and 08:17 IST
-    - cron: "17,47 8 * * *"   # 13:47 and 14:17 IST
-    - cron: "17,47 14 * * *"  # 19:47 and 20:17 IST
+    # Small weekday variation; two guarded opportunities for each Hindi quiz slot.
+    # IST first opportunity 07:39-07:53 / 13:39-13:53 / 19:39-19:53.
+    # Second opportunity is 30 minutes later. Public release has separate +/-15m checks.
+    - cron: "13,43 2,8,14 * * 1"
+    - cron: "19,49 2,8,14 * * 2"
+    - cron: "9,39 2,8,14 * * 3"
+    - cron: "23,53 2,8,14 * * 4"
+    - cron: "15,45 2,8,14 * * 5"
+    - cron: "21,51 2,8,14 * * 6"
+    - cron: "11,41 2,8,14 * * 0"
   workflow_dispatch:
     inputs:
       target:
@@ -45,17 +51,29 @@ jobs:
           skip = False
           if os.environ['EVENT_NAME'] == 'schedule':
               schedule = os.environ['EVENT_SCHEDULE']
-              # Include former expressions so an already queued old cron cannot drift slots.
-              allowed = {'17,47 2 * * *': (2, 0), '17,47 8 * * *': (8, 1),
-                         '17,47 14 * * *': (14, 2), '30 2 * * *': (2, 0),
-                         '30 8 * * *': (8, 1), '30 14 * * *': (14, 2)}
-              if schedule not in allowed:
+              # Keep former expressions for already queued occurrences; never drift slots.
+              legacy = {'17,47 2 * * *', '17,47 8 * * *', '17,47 14 * * *',
+                        '30 2 * * *', '30 8 * * *', '30 14 * * *'}
+              rotating = {'13,43 2,8,14 * * 1', '19,49 2,8,14 * * 2',
+                          '9,39 2,8,14 * * 3', '23,53 2,8,14 * * 4',
+                          '15,45 2,8,14 * * 5', '21,51 2,8,14 * * 6',
+                          '11,41 2,8,14 * * 0'}
+              if schedule not in legacy | rotating:
                   raise SystemExit('Unrecognized schedule: refusing upload')
-              hour, index = allowed[schedule]
-              minutes = [int(m) for m in schedule.split()[0].split(',')]
-              candidates = [now.replace(hour=hour, minute=m, second=0, microsecond=0)
-                            - datetime.timedelta(days=d) for d in (0, 1) for m in minutes]
-              intended = max(t for t in candidates if t <= now).astimezone(ist)
+              fields = schedule.split()
+              minutes = [int(m) for m in fields[0].split(',')]
+              hours = [int(h) for h in fields[1].split(',')]
+              weekday = None if fields[4] == '*' else int(fields[4])
+              candidates = []
+              for d in range(8):
+                  day = now - datetime.timedelta(days=d)
+                  if weekday is not None and (day.weekday() + 1) % 7 != weekday:
+                      continue
+                  candidates.extend(day.replace(hour=h, minute=m, second=0, microsecond=0)
+                                    for h in hours for m in minutes)
+              occurrence = max(t for t in candidates if t <= now)
+              index = {2: 0, 8: 1, 14: 2}[occurrence.hour]
+              intended = occurrence.astimezone(ist)
               # Do not silently turn a prior-day or prior-slot cron into new content.
               current_index = 0 if local.hour < 12 else (1 if local.hour < 17 else 2)
               skip = intended.date() != local.date() or current_index != index
