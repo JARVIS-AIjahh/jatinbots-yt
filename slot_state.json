@@ -507,6 +507,13 @@
    "stage": "posted",
    "uploaded_at": "2026-11-19T09:04:23.557530+00:00",
    "video_id": "QqDl-jan-oI"
+  },
+  "95": {
+   "attempting_at": "2026-11-19T15:02:50.772999+00:00",
+   "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
+   "last_error_at": "2026-11-19T15:02:50.729496+00:00",
+   "run_id": "44550339957",
+   "stage": "attempting"
   }
  }
 }
