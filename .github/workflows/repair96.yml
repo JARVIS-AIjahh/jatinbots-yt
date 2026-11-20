@@ -129,3 +129,36 @@ jobs:
         save('slot96 corrected replacement upload checkpoint');print('corrected uploaded',j['id'],flush=True)\n\
         # No duplicate Telegram quiz: original Telegram text was correct. Main handles\
         \ any link correction separately.\n\nPYUPLOAD"
+    - name: Correct existing Telegram91 question and replacement link
+      if: ${{ inputs.phase == 'tg-link' }}
+      env:
+        TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      run: "git config user.email agent@jatinbots.local\ngit config user.name 'JatinBots\
+        \ Agent'\npython3 - <<'PYTG'\nimport os,json,html,datetime,subprocess,requests\n\
+        p='slot_state.json';s=json.load(open(p));r=s['replacement96']\nassert r.get('video_id')\
+        \ and r['stage']=='uploaded'\nassert s['slots']['96']['video_id']=='lQotYuLH3nY'\
+        \ and s['slots']['96']['excluded_from_publication']\nassert not r.get('telegram_link_fix'),\
+        \ 'Already attempted; inspect before any retry'\nq=json.load(open('quiz_bank.json'))[12];assert\
+        \ q['q']['hi']=='कमल किस प्रकार का पौधा है?'\ne=html.escape\nopts='\\n'.join(f\"\
+        {['\U0001F170','\U0001F171','\U0001F172','\U0001F173'][i]} {e(o)}\" for i,o\
+        \ in enumerate(q['opts']['hi']))\nmsg=(f\"<b>\U0001F3AF JatinBots Daily Quiz</b>\\\
+        n\\n❓ {e(q['q']['hi'])}\\n\\n{opts}\\n\\n\"\n     f\"\U0001F4FA Short dekho:\
+        \ https://www.youtube.com/shorts/{r['video_id']}\\n\"\n     f\"\U0001F514\
+        \ Roz 3 naye quiz - JatinBots YT par subscribe karo!\\n\\n\"\n     f\"(Answer\
+        \ 3 ghante baad isi channel par reveal hoga ⏳)\")\ndef save(message):\n json.dump(s,open(p,'w'),ensure_ascii=False,indent=1,sort_keys=True)\n\
+        \ for cmd in (['git','add',p],['git','commit','-m',message],['git','push']):subprocess.run(cmd,check=True)\n\
+        r['telegram_link_fix']={'stage':'attempting','chat_id':'-1003830186143','message_id':91,'run_id':os.environ['GITHUB_RUN_ID']}\n\
+        save('Checkpoint Telegram message91 link-only repair')\nz=requests.post('https://api.telegram.org/bot'+os.environ['TG_BOT_TOKEN']+'/editMessageText',json={'chat_id':-1003830186143,'message_id':91,'text':msg,'parse_mode':'HTML','disable_web_page_preview':False},timeout=30).json()\n\
+        if not z.get('ok'):raise RuntimeError('Telegram edit failed: '+str(z.get('description')))\n\
+        m=z['result'];assert m['message_id']==91 and m['chat']['id']==-1003830186143\n\
+        assert ('https://www.youtube.com/shorts/'+r['video_id']) in m['text'] and\
+        \ 'lQotYuLH3nY' not in m['text']\nr['telegram_link_fix'].update(stage='edited',edited_at=datetime.datetime.now(datetime.timezone.utc).isoformat())\n\
+        save('Telegram message91 corrected to verified Public replacement')\npending=json.load(open('reveal_pending.json'));\
+        \ assert pending['link']=='https://www.youtube.com/shorts/lQotYuLH3nY' and\
+        \ pending['letter']=='B'; pending['link']='https://www.youtube.com/shorts/'+r['video_id'];\
+        \ pending.update(letter='B',answer='जलीय पौधा',fact='कमल एक जलीय पौधा है।');\
+        \ json.dump(pending,open('reveal_pending.json','w'),ensure_ascii=False,indent=1);\
+        \ subprocess.run(['git','add','reveal_pending.json'],check=True); subprocess.run(['git','commit','-m','Point\
+        \ pending89 answer to inspected correction'],check=True); subprocess.run(['git','push'],check=True)\n\
+        print(json.dumps({'message_id':m['message_id'],'chat_id':m['chat']['id'],'text':m['text'],'entities':m.get('entities'),'edit_date':m.get('edit_date')},ensure_ascii=False))\n\
+        \nPYTG"
