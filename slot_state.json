@@ -85,7 +85,9 @@
   "inspected_build_run": "44666214024",
   "old_video_id": "lQotYuLH3nY",
   "run_id": "44666387738",
-  "stage": "attempting",
+  "stage": "uploaded",
+  "uploaded_at": "2026-11-20T03:15:00.729595+00:00",
+  "video_id": "7LvVIU7L19A",
   "video_sha256": "18ac6b95bf5ac41438124f50c7e07082a1dd29ffc87577c9c259b49593199722"
  },
  "slots": {
