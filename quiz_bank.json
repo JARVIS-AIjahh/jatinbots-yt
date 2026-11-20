@@ -301,27 +301,27 @@
  },
  {
   "q": {
-   "en": "Which is the national flower of India?",
-   "hi": "भारत का राष्ट्रीय फूल कौन सा है?"
+   "en": "What kind of plant is the lotus?",
+   "hi": "कमल किस प्रकार का पौधा है?"
   },
   "opts": {
    "en": [
-    "Rose",
-    "Lotus",
-    "Marigold",
-    "Jasmine"
+    "Desert plant",
+    "Aquatic plant",
+    "Parasitic plant",
+    "Insectivorous plant"
    ],
    "hi": [
-    "गुलाब",
-    "कमल",
-    "गेंदा",
-    "चमेली"
+    "मरुस्थलीय पौधा",
+    "जलीय पौधा",
+    "परजीवी पौधा",
+    "कीटभक्षी पौधा"
    ]
   },
   "correct": 1,
   "fact": {
-   "en": "The lotus symbolises purity and is India's national flower.",
-   "hi": "कमल पवित्रता का प्रतीक है और भारत का राष्ट्रीय फूल है।"
+   "en": "The lotus is an aquatic plant.",
+   "hi": "कमल एक जलीय पौधा है।"
   }
  },
  {
