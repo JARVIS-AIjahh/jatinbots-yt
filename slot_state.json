@@ -173,11 +173,12 @@
    "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
    "last_error_at": "2026-11-23T15:10:17.515933+00:00",
    "note": "Run 45201050909 failed in Build quiz video; jobs API and complete logs verify upload/checkpoint/Telegram skipped. No insert attempted.",
+   "posted_at": "2026-11-23T15:11:43.950955+00:00",
    "pre_upload_failure_run": "45201050909",
    "resolved_at": "2026-11-23T15:10:05.900102+00:00",
    "resolved_from": "attempting",
    "run_id": "45202161646",
-   "stage": "uploaded",
+   "stage": "posted",
    "uploaded_at": "2026-11-23T15:11:41.640884+00:00",
    "video_id": "BCxzVaGkzRE"
   },
