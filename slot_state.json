@@ -177,7 +177,9 @@
    "resolved_at": "2026-11-23T15:10:05.900102+00:00",
    "resolved_from": "attempting",
    "run_id": "45202161646",
-   "stage": "attempting"
+   "stage": "uploaded",
+   "uploaded_at": "2026-11-23T15:11:41.640884+00:00",
+   "video_id": "BCxzVaGkzRE"
   },
   "41": {
    "note": "run 41319267293 built gulabi shahar short but never uploaded; artifact 13089225090 held - verified Nov 2",
