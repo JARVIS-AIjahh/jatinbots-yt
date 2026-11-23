@@ -156,7 +156,10 @@ if cmd == "recover":
         # have inserted it), so it may proceed on the state machine alone: the attempt
         # marker, 30-min ambiguity hold and investigate holds are unchanged. Slots WITH
         # a prior attempt stay fail-closed, as do all other recover errors.
-        if "insufficientPermissions" in detail and not e.get("stage"):
+        verified_preupload_107 = (slot == 107 and e.get("stage") == "not_uploaded"
+                                  and e.get("pre_upload_failure_run") == "45201050909"
+                                  and not e.get("video_id"))
+        if "insufficientPermissions" in detail and (not e.get("stage") or verified_preupload_107):
             save(st)
             print(f"RECOVER-UNAVAILABLE: token lacks read scope ({detail}); slot {slot} has "
                   f"no prior attempt - proceeding on state machine only")

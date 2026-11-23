@@ -55,7 +55,8 @@ async def tts(text, voice, out):
     last = None
     for attempt in range(8):  # edge-tts is flaky (NoAudioReceived): retry with backoff
         try:
-            await edge_tts.Communicate(text, voice).save(out)
+            selected_voice = "hi-IN-SwaraNeural" if voice == "hi-IN-MadhurNeural" and attempt >= 2 else voice
+            await edge_tts.Communicate(text, selected_voice).save(out)
             if os.path.exists(out) and os.path.getsize(out) > 0:
                 return
         except Exception as e:
