@@ -76,8 +76,8 @@
  },
  {
   "q": {
-   "en": "Which is the longest river in India?",
-   "hi": "भारत की सबसे लंबी नदी कौन सी है?"
+   "en": "Of which river is the Yamuna a major tributary?",
+   "hi": "यमुना किस नदी की प्रमुख सहायक नदी है?"
   },
   "opts": {
    "en": [
@@ -95,8 +95,8 @@
   },
   "correct": 3,
   "fact": {
-   "en": "The Ganga is about 2,525 km long and is India's longest river.",
-   "hi": "गंगा लगभग 2,525 किमी लंबी है और भारत की सबसे लंबी नदी है।"
+   "en": "The Yamuna is one of the major tributaries of the Ganga.",
+   "hi": "यमुना गंगा की प्रमुख सहायक नदियों में से एक है।"
   }
  },
  {
