@@ -317,7 +317,9 @@
    "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
    "last_error_at": "2026-11-28T09:02:57.842569+00:00",
    "run_id": "46128607308",
-   "stage": "attempting"
+   "stage": "uploaded",
+   "uploaded_at": "2026-11-28T09:03:53.344168+00:00",
+   "video_id": "wLEZW_LCR-w"
   },
   "41": {
    "note": "run 41319267293 built gulabi shahar short but never uploaded; artifact 13089225090 held - verified Nov 2",
