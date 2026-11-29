@@ -276,8 +276,8 @@
  },
  {
   "q": {
-   "en": "Who invented the telephone?",
-   "hi": "टेलीफोन का आविष्कार किसने किया?"
+   "en": "Who received a US telephone patent in 1876?",
+   "hi": "1876 में टेलीफोन का अमेरिकी पेटेंट किसे मिला?"
   },
   "opts": {
    "en": [
@@ -295,8 +295,8 @@
   },
   "correct": 1,
   "fact": {
-   "en": "Bell received the first US telephone patent in 1876.",
-   "hi": "बेल को 1876 में टेलीफोन का पहला अमेरिकी पेटेंट मिला।"
+   "en": "Alexander Graham Bell received US telephone patent 174,465 on 7 March 1876.",
+   "hi": "अलेक्जेंडर ग्राहम बेल को 7 मार्च 1876 को टेलीफोन का अमेरिकी पेटेंट मिला।"
   }
  },
  {
