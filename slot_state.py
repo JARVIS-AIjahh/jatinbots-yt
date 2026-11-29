@@ -159,7 +159,10 @@ if cmd == "recover":
         verified_preupload_107 = (slot == 107 and e.get("stage") == "not_uploaded"
                                   and e.get("pre_upload_failure_run") == "45201050909"
                                   and not e.get("video_id"))
-        if "insufficientPermissions" in detail and (not e.get("stage") or verified_preupload_107):
+        verified_preupload_123 = (slot == 123 and e.get("stage") == "not_uploaded"
+                                  and e.get("pre_upload_failure_run") == "46218655926"
+                                  and not e.get("video_id"))
+        if "insufficientPermissions" in detail and (not e.get("stage") or verified_preupload_107 or verified_preupload_123):
             save(st)
             print(f"RECOVER-UNAVAILABLE: token lacks read scope ({detail}); slot {slot} has "
                   f"no prior attempt - proceeding on state machine only")
