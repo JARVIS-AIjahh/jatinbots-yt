@@ -337,11 +337,12 @@
    "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
    "last_error_at": "2026-11-29T03:05:47.558905+00:00",
    "note": "Full run logs confirm artifact quota failure; Upload to YouTube and Telegram steps skipped. No insert attempted.",
+   "posted_at": "2026-11-29T03:06:53.040787+00:00",
    "pre_upload_failure_run": "46218655926",
    "resolved_at": "2026-11-29T03:05:38.510671+00:00",
    "resolved_from": "attempting",
    "run_id": "46218779678",
-   "stage": "uploaded",
+   "stage": "posted",
    "uploaded_at": "2026-11-29T03:06:51.011176+00:00",
    "video_id": "5VJR3gWDNhQ"
   },
