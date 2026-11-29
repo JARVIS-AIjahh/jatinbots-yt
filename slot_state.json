@@ -333,15 +333,15 @@
    "video_id": "BqM464qf0jE"
   },
   "123": {
-   "attempting_at": "2026-11-29T03:04:17.313064+00:00",
+   "attempting_at": "2026-11-29T03:05:47.606455+00:00",
    "last_error": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true [reason=insufficientPermissions] [message=Request had insufficient authentication scopes.]",
-   "last_error_at": "2026-11-29T03:04:17.283204+00:00",
+   "last_error_at": "2026-11-29T03:05:47.558905+00:00",
    "note": "Full run logs confirm artifact quota failure; Upload to YouTube and Telegram steps skipped. No insert attempted.",
    "pre_upload_failure_run": "46218655926",
    "resolved_at": "2026-11-29T03:05:38.510671+00:00",
    "resolved_from": "attempting",
-   "run_id": "46218655926",
-   "stage": "not_uploaded"
+   "run_id": "46218779678",
+   "stage": "attempting"
   },
   "41": {
    "note": "run 41319267293 built gulabi shahar short but never uploaded; artifact 13089225090 held - verified Nov 2",
