@@ -229,6 +229,7 @@ jobs:
         if: ${{ steps.guard.outputs.skip != 'true' }}
         run: if [ "$(TZ=Asia/Kolkata date +%u)" = "0" ] && [ "$(TZ=Asia/Kolkata date +%H)" -lt 12 ]; then python demo.py; fi
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # Quota must not block daily upload; inspect Private playback if artifact unavailable.
         if: ${{ steps.guard.outputs.skip != 'true' }}
         with: { name: video, path: out/**/*.mp4 }
       - name: Upload to YouTube
