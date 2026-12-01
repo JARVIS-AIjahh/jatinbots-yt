@@ -174,7 +174,7 @@ jobs:
             echo "apt_ok=false" >> "$GITHUB_OUTPUT"
           fi
       - name: "Install dependencies (fallback route - pinned direct download)"
-        if: ${{ steps.guard.outputs.skip != 'true' && (github.event.inputs.dep_route == 'fallback' || steps.aptdeps.outcome != 'success') }}
+        if: ${{ steps.guard.outputs.skip != 'true' && (github.event.inputs.dep_route == 'fallback' || steps.aptdeps.outcome != 'success' || steps.aptdeps.outputs.apt_ok != 'true') }}
         timeout-minutes: 6
         run: |
           # Second route for when the apt mirror fails. Sources are pinned and sha256-verified:
