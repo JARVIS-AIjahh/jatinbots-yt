@@ -54,7 +54,19 @@ def seo(lang, vid):
 
 
 out = f"out/{lang}"
-vid = mq.build(q, lang, out, bgidx=slot)
+try:
+    import make_quiz_v3 as mq3
+    vid = mq3.build(q, lang, out, bgidx=slot)
+    _r = "v3"
+except Exception as _e:
+    print("::warning::v3 renderer failed, falling back to old renderer: %r" % (_e,))
+    vid = mq.build(q, lang, out, bgidx=slot)
+    _r = "fallback_old:%r" % (_e,)
+try:
+    os.makedirs(os.path.join(out, lang), exist_ok=True)
+    open(os.path.join(out, lang, "renderer.txt"), "w").write(_r)
+except Exception:
+    pass
 meta = seo(lang, vid)
 json.dump(meta, open(f"{out}/seo.json", "w"), ensure_ascii=False, indent=1)
 print("built", vid, meta["title"])
