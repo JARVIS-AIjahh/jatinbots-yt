@@ -1,0 +1,40 @@
+name: weekly-pdf
+permissions:
+  contents: write
+on:
+  schedule:
+    # Monday 09:00 IST (03:30 UTC): previous Mon-Sun week's 21 quiz questions.
+    - cron: "30 3 * * 1"
+  workflow_dispatch: {}
+concurrency:
+  group: weekly-pdf
+  cancel-in-progress: false
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          for i in 1 2 3; do
+            if sudo apt-get update -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 && \
+               sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-ui-core libraqm0; then
+              break
+            fi
+            echo "::warning::apt attempt $i failed - retrying in 20s"; sleep 20
+          done
+          test -f /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf
+          test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf
+          pip install --quiet pillow requests
+      - name: Build and post weekly PDF
+        run: python make_weekly_pdf.py
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      - name: Commit state
+        run: |
+          git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+          git add weekly_pdf.json || true
+          git commit -qm "weekly PDF posted" || true
+          git pull --rebase -q || true
+          git push -q || true
