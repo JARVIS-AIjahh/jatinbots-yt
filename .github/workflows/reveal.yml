@@ -6,6 +6,9 @@ on:
     - cron: "30 5 * * *"   # 11:00 IST
     - cron: "30 11 * * *"  # 17:00 IST
     - cron: "30 17 * * *"  # 23:00 IST
+    - cron: "5 7 * * *"    # 11:35 IST (post-due catch-up)
+    - cron: "5 13 * * *"   # 17:35 IST (post-due catch-up)
+    - cron: "5 19 * * *"   # 23:35 IST (post-due catch-up)
   workflow_dispatch:
 permissions:
   contents: write
