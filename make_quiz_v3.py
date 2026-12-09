@@ -77,7 +77,10 @@ def render(fi):
         dr.rounded_rectangle([60,150,W-60,162],radius=6,fill=(255,255,255,40)); dr.rounded_rectangle([60,150,60+int((W-120)*t/total),162],radius=6,fill=(250,204,21))
         # question card (slides in with pop)
         k=pop(min(t/0.4,1)); sc=0.6+0.4*min(k,1.05)
-        qh=len(ql)*(100 if len(ql)<=3 else 86)+80; qy=230
+        qh=len(ql)*(100 if len(ql)<=3 else 86)+80; qy=200
+        OPT_STEP=195 if len(ql)<=2 else (175 if len(ql)==3 else 160)
+        OPT_H=150 if len(ql)<=2 else (145 if len(ql)==3 else 135)
+        BAND=qy+qh+70+3*OPT_STEP+OPT_H+65
         dr.rounded_rectangle([50,qy+10,W-50,qy+qh+14],radius=48,fill=(0,0,0,90))
         dr.rounded_rectangle([50,qy,W-50,qy+qh],radius=48,fill=(30,38,78,235),outline=(250,204,21,200),width=5)
         for li,ln in enumerate(ql): draw_text(dr,(W//2,qy+qh//2+(li-(len(ql)-1)/2)*(100 if len(ql)<=3 else 86)),ln,font=font(DEV,76 if len(ql)<=3 else 62),fill=(255,255,255),anchor="mm",stroke_width=2,stroke_fill=(0,0,30))
@@ -93,29 +96,29 @@ def render(fi):
             for i,o in enumerate(q["opts"]):
                 st=T_show+i*0.12; kk=ease((t-st)/0.35)
                 if kk<=0: continue
-                y=qy+qh+70+i*195; x0=60+int((1-kk)*(W if i%2 else -W))
+                y=qy+qh+70+i*OPT_STEP; x0=60+int((1-kk)*(W if i%2 else -W))
                 rev=t>=T_rev; corr=i==q["correct"]
                 fill=(255,255,255,55); oc=(255,255,255,140)
                 if rev: fill,oc=((34,197,94,240),(255,255,255,255)) if corr else ((255,255,255,18),(255,255,255,40))
                 gr=int(8+8*math.sin((t-T_rev)*9)) if rev and corr else 0
-                dr.rounded_rectangle([x0-gr,y-gr,x0+W-120+gr,y+150+gr],radius=40,fill=fill,outline=oc,width=4)
-                dr.ellipse([x0+22,y+20,x0+132,y+130],fill=COL[i]+(255,))
-                draw_text(dr,(x0+77,y+75),L[i],font=font(LAT,66),fill=(255,255,255),anchor="mm")
+                dr.rounded_rectangle([x0-gr,y-gr,x0+W-120+gr,y+OPT_H+gr],radius=40,fill=fill,outline=oc,width=4)
+                dr.ellipse([x0+22,y+OPT_H//2-55,x0+132,y+OPT_H//2+55],fill=COL[i]+(255,))
+                draw_text(dr,(x0+77,y+OPT_H//2),L[i],font=font(LAT,66),fill=(255,255,255),anchor="mm")
                 tc=(255,255,255,255) if not rev or corr else (255,255,255,90)
                 osz=68
                 while dr.textlength(o,font=font(DEV,osz))>W-120-175-170 and osz>36: osz-=4
-                draw_text(dr,(x0+175,y+75+26*osz//68),o,font=font(DEV,osz),fill=tc,anchor="ls",stroke_width=2,stroke_fill=(0,0,30,160))
-                if rev and corr: draw_text(dr,(x0+W-190,y+75),"सही!",font=font(DEV,60),fill=(255,255,255),anchor="mm")
+                draw_text(dr,(x0+175,y+OPT_H//2+26*osz//68),o,font=font(DEV,osz),fill=tc,anchor="ls",stroke_width=2,stroke_fill=(0,0,30,160))
+                if rev and corr: draw_text(dr,(x0+W-190,y+OPT_H//2),"सही!",font=font(DEV,60),fill=(255,255,255),anchor="mm")
         # comment prompt
-        if T_show<=t<T_rev:
-            dr.rounded_rectangle([120,1700,W-120,1800],radius=50,fill=(250,204,21,255))
-            draw_text(dr,(W//2,1752),"कमेंट में जवाब लिखो!",font=font(DEV,56),fill=(20,20,50),anchor="mm")
+        if T_show<=t<T_cd:
+            dr.rounded_rectangle([120,BAND,W-120,BAND+100],radius=50,fill=(250,204,21,255))
+            draw_text(dr,(W//2,BAND+52),"कमेंट में जवाब लिखो!",font=font(DEV,56),fill=(20,20,50),anchor="mm")
         # 2-second countdown with bar
         if T_cd<=t<T_rev:
             f=(t-T_cd)/2.0; idx=int(t-T_cd)
-            dr.rounded_rectangle([120,1830,W-120,1860],radius=15,fill=(255,255,255,50)); dr.rounded_rectangle([120,1830,120+int((W-240)*(1-f)),1860],radius=15,fill=(239,68,68))
+            dr.rounded_rectangle([120,BAND+140,W-120,BAND+170],radius=15,fill=(255,255,255,50)); dr.rounded_rectangle([120,BAND+140,120+int((W-240)*(1-f)),BAND+170],radius=15,fill=(239,68,68))
             frac=(t-T_cd)-idx; sz=int(200*(1.3-0.3*ease(frac*2)))
-            draw_text(dr,(W//2,1500),str(2-idx),font=font(LAT,sz+60),fill=(255,255,255),anchor="mm",stroke_width=3,stroke_fill=(239,68,68))
+            draw_text(dr,(W//2,BAND+60),str(2-idx),font=font(LAT,sz+60),fill=(255,255,255),anchor="mm",stroke_width=3,stroke_fill=(239,68,68))
         # reveal
         if T_rev<=t:
             if t<T_rev+0.25: dr.rectangle([0,0,W,H],fill=(255,255,255,int(150*(1-(t-T_rev)/0.25))))
@@ -124,6 +127,6 @@ def render(fi):
                 bx=rs.random()*W; sp=300+rs.random()*500; by=-50+((t-T_rev)*sp+rs.random()*400)%(H+100)
                 if t-T_rev<2.0: dr.rectangle([bx,by,bx+14,by+22],fill=COL[i%4]+(230,))
             fl=wrap(q["fact"],34)
-            fy=1690; dr.rounded_rectangle([55,fy,W-55,fy+210],radius=34,fill=(5,12,30,245),outline=(34,197,94,255),width=4)
+            fy=BAND; dr.rounded_rectangle([55,fy,W-55,fy+210],radius=34,fill=(5,12,30,245),outline=(34,197,94,255),width=4)
             for li,ln in enumerate(fl[:3]): draw_text(dr,(W//2,fy+55+li*62),ln,font=font(DEV,46),fill=(255,255,255),anchor="mm")
         im.convert("RGB").save(f"{CTX['out']}/fr/{fi:05d}.jpg",quality=95)
