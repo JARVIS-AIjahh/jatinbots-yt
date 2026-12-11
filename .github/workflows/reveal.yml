@@ -1,14 +1,15 @@
 name: quiz-answer-reveal
-# Posts the staged Telegram answer reveal ~3h after each quiz Short
-# (11:00 / 17:00 / 23:00 IST), then clears the staged file.
+# Posts the staged Telegram answer reveal ~3h after each quiz Short.
+# Scheduled posting is OFF: reveals are dispatched by the agent wake path,
+# and the script refuses to post while the linked video is not public.
 on:
-  schedule:
-    - cron: "30 5 * * *"   # 11:00 IST
-    - cron: "30 11 * * *"  # 17:00 IST
-    - cron: "30 17 * * *"  # 23:00 IST
-    - cron: "5 7 * * *"    # 11:35 IST (post-due catch-up)
-    - cron: "5 13 * * *"   # 17:35 IST (post-due catch-up)
-    - cron: "5 19 * * *"   # 23:35 IST (post-due catch-up)
+  # schedule:
+  #   - cron: "30 5 * * *"   # 11:00 IST
+  #   - cron: "30 11 * * *"  # 17:00 IST
+  #   - cron: "30 17 * * *"  # 23:00 IST
+  #   - cron: "5 7 * * *"    # 11:35 IST (post-due catch-up)
+  #   - cron: "5 13 * * *"   # 17:35 IST (post-due catch-up)
+  #   - cron: "5 19 * * *"   # 23:35 IST (post-due catch-up)
   workflow_dispatch:
 permissions:
   contents: write
