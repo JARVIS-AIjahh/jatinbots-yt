@@ -31,8 +31,9 @@ def run(*cmd):
     subprocess.run(cmd, check=True)
 
 run("python3", "slot_state.py", "mark_uploaded", a.video_id, str(a.slot))
-run("python3", "post_telegram.py")
-run("git", "add", "slot_state.json", "reveal_pending.json", seo_path)
+run("python3", "post_telegram.py", "--slot", str(a.slot))
+# out/ is gitignored, so only the tracked state files are committed here.
+run("git", "add", "slot_state.json", "reveal_pending.json")
 subprocess.run(["git", "commit", "-qm", f"slot {a.slot} studio upload, quiz posted"], check=False)
 run("git", "pull", "--rebase", "-q")
 run("git", "push", "-q")
