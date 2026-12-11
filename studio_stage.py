@@ -1,0 +1,39 @@
+# After a Studio upload, finish what upload.py used to do: record the video id in
+# out/*/seo.json, mark the slot uploaded, post the quiz to @jatixquiz and stage the
+# 3h reveal. Usage:
+#   python studio_stage.py --slot 160 --video-id XYZ --dry-run
+#   python studio_stage.py --slot 160 --video-id XYZ
+# The mp4 and seo.json come from the build_only run's "video" artifact.
+import argparse, glob, json, os, subprocess, sys
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--slot", required=True, type=int)
+ap.add_argument("--video-id", required=True)
+ap.add_argument("--dry-run", action="store_true")
+a = ap.parse_args()
+
+files = sorted(glob.glob("out/*/seo.json"))
+if not files:
+    sys.exit("no out/*/seo.json - download the build_only artifact first")
+seo_path = files[0]
+seo = json.load(open(seo_path))
+seo["video_id"] = a.video_id
+if a.dry_run:
+    print(f"dry-run: would set video_id={a.video_id} in {seo_path}")
+    print(f"dry-run: would mark slot {a.slot} uploaded, post quiz, stage reveal")
+    print("question:", seo.get("question", {}).get("q", {}).get(seo.get("lang", "en")))
+    sys.exit(0)
+
+json.dump(seo, open(seo_path, "w"), ensure_ascii=False, indent=1)
+
+def run(*cmd):
+    print("+", " ".join(cmd))
+    subprocess.run(cmd, check=True)
+
+run("python3", "slot_state.py", "mark_uploaded", a.video_id, str(a.slot))
+run("python3", "post_telegram.py")
+run("git", "add", "slot_state.json", "reveal_pending.json", seo_path)
+subprocess.run(["git", "commit", "-qm", f"slot {a.slot} studio upload, quiz posted"], check=False)
+run("git", "pull", "--rebase", "-q")
+run("git", "push", "-q")
+print(f"staged slot {a.slot} video {a.video_id}")

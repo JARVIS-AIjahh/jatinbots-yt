@@ -231,7 +231,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: true  # Quota must not block daily upload; inspect Private playback if artifact unavailable.
         if: ${{ steps.guard.outputs.skip != 'true' }}
-        with: { name: video, path: out/**/*.mp4 }
+        with:
+          name: video
+          path: |
+            out/**/*.mp4
+            out/**/seo.json
       - name: Upload to YouTube
         if: ${{ steps.guard.outputs.skip != 'true' && github.event.inputs.build_only != 'true' && github.event.inputs.target != 'promo' }}
         run: python upload.py
