@@ -5,6 +5,24 @@ The API quota is shared with the class channels, so slots move to Studio. The wo
 still builds the video; the agent does the upload in the browser and then runs
 `studio_stage.py` to finish the same post-upload steps the API path did.
 
+## One owner per slot
+
+The API cron and a Studio attempt must never both upload the same slot. A claim in
+`slot_state.json` decides it, and `slot_state.py check` (which the cron's slot guard runs
+first) refuses a claimed slot with a logged reason.
+
+- `python3 slot_state.py claim_studio <slot>` before the Studio attempt. From then on the
+  cron does not upload that slot.
+- `mark_uploaded` (inside `studio_stage.py`) clears the claim, so a confirmed Studio save
+  keeps the API path out for good.
+- `python3 slot_state.py release_studio <slot>` only after the Studio attempt failed
+  cleanly (twice). That hands the slot to the API path.
+- Ambiguous outcome (the save may or may not have landed): leave the claim in place, so
+  nothing uploads, and check the channel in Studio for an existing upload of that slot.
+  If one exists, run `studio_stage.py` on that id instead of uploading again.
+
+A duplicate Private upload is worse than a late slot.
+
 ## Steps
 
 1. Build only, no upload:

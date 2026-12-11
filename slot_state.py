@@ -25,6 +25,11 @@
 #   python slot_state.py mark_posted [slot]
 #   python slot_state.py mark_repair <flag> [slot]
 #   python slot_state.py mark_resolved <not_uploaded|uploaded> [vid] [slot]  (resolves investigate)
+#   python slot_state.py claim_studio [slot]   one owner per slot: block the API path while
+#                                              a Studio upload may land; check() then exits 1
+#   python slot_state.py release_studio [slot] Studio failed cleanly - hand the slot to the API
+#   python slot_state.py studio_owned [slot]   exit 0 = studio claim set, 1 = not claimed
+# mark_uploaded clears the claim, so a confirmed Studio save keeps the API path out.
 import datetime, json, os, sys
 
 STATE = "slot_state.json"
@@ -100,6 +105,10 @@ if cmd == "check":
     e = st["slots"].get(str(slot))
     stage = e and e.get("stage")
     print(f"effective_slot={slot} stage={stage}")
+    if e and e.get("studio_claim"):
+        print(f"SKIP: slot {slot} owned by the Studio upload path since {e['studio_claim'].get('at')} - "
+              f"the API path must not upload; verify the Studio channel before touching this slot")
+        sys.exit(1)
     if stage in ("uploaded", "posted"):
         print(f"SKIP: slot {slot} already {stage} (video {e.get('video_id')}) - duplicate run prevented")
         sys.exit(1)
@@ -205,8 +214,35 @@ if cmd == "mark_attempt":
 if cmd == "mark_uploaded":
     vid = sys.argv[2] if len(sys.argv) > 2 else None
     slot = effective_slot(sys.argv[3:])
-    st = load(); mark(st, slot, "uploaded", vid or None); save(st)
+    st = load(); e = mark(st, slot, "uploaded", vid or None)
+    e.pop("studio_claim", None)   # the Studio path owns the slot until its upload is recorded
+    save(st)
     print(f"recorded slot {slot} uploaded (video {vid})"); sys.exit(0)
+
+if cmd == "claim_studio":
+    # One owner per slot: claim before a Studio upload attempt so the API cron stays out.
+    slot = effective_slot(sys.argv[2:])
+    st = load()
+    e = st["slots"].setdefault(str(slot), {})
+    e["studio_claim"] = {"at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "by": "studio"}
+    save(st)
+    print(f"slot {slot} claimed by the Studio upload path"); sys.exit(0)
+
+if cmd == "release_studio":
+    slot = effective_slot(sys.argv[2:])
+    st = load()
+    e = st["slots"].get(str(slot)) or {}
+    if e.pop("studio_claim", None) is not None:
+        save(st); print(f"slot {slot} studio claim cleared - the API path may own it")
+    else:
+        print(f"slot {slot} had no studio claim")
+    sys.exit(0)
+
+if cmd == "studio_owned":
+    slot = effective_slot(sys.argv[2:])
+    e = (load()["slots"].get(str(slot))) or {}
+    print("studio_owned" if e.get("studio_claim") else "api_owned")
+    sys.exit(0 if e.get("studio_claim") else 1)
 
 if cmd == "mark_posted":
     slot = effective_slot(sys.argv[2:])
