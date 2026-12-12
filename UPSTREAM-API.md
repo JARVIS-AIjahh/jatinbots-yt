@@ -8,7 +8,13 @@ runner, so no runner and no local machine is involved.
   0m streamed, 1 stream, 100 GB storage, resets in 30 days.
 - Gagan pratap fans channel - account gaganpratapsir12. Free plan, 12h of 12h left.
 - Allowance is per Upstream account, so the two channels can run at the same time.
-- Daily plan: 2.0 60 min at 20:00 IST, fans 30 min at 07:00 IST.
+- This allowance caps Upstream-based streaming only. The runner path pushes RTMP straight
+  to YouTube and never touches Upstream, so it has no monthly cap (its practical limit is
+  the runner cut at about 5.5 hours).
+- Daily arithmetic on the free plan: 24h = 1440 min a month on 2.0, so about 46 min a day
+  across a 31-day month; 12h = 720 min on fans, so about 23 min a day. A daily 60 min slot
+  on 2.0 would use its 24h by about day 24, and a daily 30 min slot on fans its 12h by
+  about day 24. Longer daily lives cannot run on the free Upstream plan alone.
 
 ## Credentials
 - Both live in the vault, never in this repo or a message.
@@ -44,10 +50,15 @@ runner, so no runner and no local machine is involved.
   youtube_rate_limited` means do not retry; Upstream starts the stream itself.
 - Reuse one stream per channel per day by updating its name and schedule instead of
   deleting and recreating it.
-- Old encoder-path runs were cut around 5.5 hours by the runner cap; 60 minutes is a hard
-  cap for the daily slot, not a target to overshoot.
+- Old encoder-path runs were cut around 5.5 hours by the runner cap. That cap belongs to
+  the runner, not to YouTube and not to Upstream.
 
-## Status
-- 2.0 destination connected, API key created 12 Dec.
-- Media upload and the first short test stream are waiting on the class files
-  (2.0: Discount continuation, fans: Profit and Loss continuation) from the uploader.
+## Status (12 Dec 2026)
+- 2.0 destination connected, API key created and verified with live read calls.
+- Class files live as release assets in the private repo JARVIS-AIjahh/live-runner-hd,
+  tag v1: disc1..disc11 (Discount), dsk_1..dsk_3 (Dishonest Shopkeeper), hd1.
+  The fans channel's Profit and Loss file is not in that release yet.
+- Proven so far: ticket mint, TUS upload (12 MB, 11.9 s), server processing (10.4 s),
+  stream create on the 2.0 connection (unlisted), media queued as playable.
+- Start/stop still to prove. A stream has no YouTube video id until it starts, so the
+  event is created at start time, not at stream creation.
