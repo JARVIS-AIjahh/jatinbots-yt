@@ -58,7 +58,15 @@ runner, so no runner and no local machine is involved.
 - Class files live as release assets in the private repo JARVIS-AIjahh/live-runner-hd,
   tag v1: disc1..disc11 (Discount), dsk_1..dsk_3 (Dishonest Shopkeeper), hd1.
   The fans channel's Profit and Loss file is not in that release yet.
-- Proven so far: ticket mint, TUS upload (12 MB, 11.9 s), server processing (10.4 s),
-  stream create on the 2.0 connection (unlisted), media queued as playable.
-- Start/stop still to prove. A stream has no YouTube video id until it starts, so the
-  event is created at start time, not at stream creation.
+- Proven end to end on 12 Dec: ticket mint, TUS upload (12 MB, 11.9 s), server processing
+  (10.4 s), stream create on the 2.0 connection (unlisted), media queued as playable,
+  start, live on YouTube, stop.
+- Timings from that run: start call returns status booting at once, booting to active took
+  56 s, the media started playing 26 s after the start call, and stop to paused took about
+  2 s. Live on YouTube was confirmed from the watch page (isLive true, view count 1) and
+  gone within about 30 s of stop.
+- A stream has no YouTube broadcast id until it starts (event_mode on_start), so the event
+  is created at start time, not at stream creation. The YouTube event title comes from the
+  stream's `name`.
+- The test left an ended, unlisted broadcast 7VWtmw_t6LY on the channel. Deleting it needs
+  the owner's OK; nothing deletes automatically.
