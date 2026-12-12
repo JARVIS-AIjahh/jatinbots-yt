@@ -12,9 +12,9 @@ ap.add_argument("--video-id", required=True)
 ap.add_argument("--dry-run", action="store_true")
 a = ap.parse_args()
 
-files = sorted(glob.glob("out/*/seo.json"))
+files = [p for p in [os.path.join("out", str(a.slot), "seo.json")] if os.path.exists(p)]
 if not files:
-    sys.exit("no out/*/seo.json - download the build_only artifact first")
+    sys.exit(f"no out/{a.slot}/seo.json - download the build_only artifact first")
 seo_path = files[0]
 seo = json.load(open(seo_path))
 seo["video_id"] = a.video_id

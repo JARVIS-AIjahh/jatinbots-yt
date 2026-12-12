@@ -722,10 +722,9 @@
    "video_id": "UdJjCUUrQ0c"
   },
   "163": {
-   "studio_claim": {
-    "at": "2026-12-12T05:40:30.417081+00:00",
-    "by": "studio"
-   }
+   "stage": "uploaded",
+   "uploaded_at": "2026-12-12T08:13:31.679875+00:00",
+   "video_id": "Jon7V4wTCXY"
   },
   "41": {
    "note": "run 41319267293 built gulabi shahar short but never uploaded; artifact 13089225090 held - verified Nov 2",
