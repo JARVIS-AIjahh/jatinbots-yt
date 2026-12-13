@@ -70,8 +70,8 @@
   },
   "correct": 1,
   "fact": {
-   "en": "Jana Gana Mana was adopted as the national anthem in 1950.",
-   "hi": "जन गण मन को 1950 में राष्ट्रगान के रूप में अपनाया गया।"
+   "en": "Tagore wrote Jana Gana Mana, which became India's national anthem in 1950.",
+   "hi": "जन गण मन की रचना रवींद्रनाथ टैगोर ने की, जिसे 1950 में राष्ट्रगान बनाया गया।"
   }
  },
  {
@@ -170,8 +170,8 @@
   },
   "correct": 1,
   "fact": {
-   "en": "Gandhi was born on 2 October 1869 in Porbandar.",
-   "hi": "गांधीजी का जन्म 2 अक्टूबर 1869 को पोरबंदर में हुआ था।"
+   "en": "Subhas Chandra Bose first called Gandhi the Father of the Nation, in 1944.",
+   "hi": "सुभाष चंद्र बोस ने 1944 में गांधीजी को पहली बार राष्ट्रपिता कहा था।"
   }
  },
  {
@@ -320,8 +320,8 @@
   },
   "correct": 1,
   "fact": {
-   "en": "The lotus is an aquatic plant.",
-   "hi": "कमल एक जलीय पौधा है।"
+   "en": "The lotus grows in water, with its roots in the mud, so it is an aquatic plant.",
+   "hi": "कमल पानी में उगता है और इसकी जड़ें कीचड़ में रहती हैं, इसलिए यह जलीय पौधा है।"
   }
  },
  {
@@ -370,8 +370,8 @@
   },
   "correct": 2,
   "fact": {
-   "en": "The heart beats about 100,000 times a day.",
-   "hi": "हृदय दिन में लगभग 1,00,000 बार धड़कता है।"
+   "en": "The heart is a muscle that pumps blood to carry oxygen around the body.",
+   "hi": "हृदय एक मांसपेशी है जो पूरे शरीर में रक्त पंप करके ऑक्सीजन पहुंचाता है।"
   }
  },
  {
@@ -595,8 +595,8 @@
   },
   "correct": 2,
   "fact": {
-   "en": "Kolkata is the capital of West Bengal.",
-   "hi": "कोलकाता पश्चिम बंगाल की राजधानी है।"
+   "en": "Kolkata is nicknamed the City of Joy after Dominique Lapierre's 1985 novel.",
+   "hi": "कोलकाता को डोमिनिक लापिएर के 1985 के उपन्यास 'सिटी ऑफ जॉय' से यह नाम मिला।"
   }
  },
  {
@@ -670,8 +670,8 @@
   },
   "correct": 1,
   "fact": {
-   "en": "The Mona Lisa hangs in the Louvre Museum in Paris.",
-   "hi": "मोना लिसा पेरिस के लूव्र संग्रहालय में है।"
+   "en": "Leonardo da Vinci painted the Mona Lisa in the early 1500s.",
+   "hi": "मोना लिसा को लियोनार्डो दा विंची ने 1500 के दशक की शुरुआत में बनाया था।"
   }
  },
  {
