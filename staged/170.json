@@ -1,0 +1,49 @@
+{
+ "title": "क्विज़: सबसे कठोर प्राकृतिक पदार्थ कौन सा है? | रोज़ GK Challenge #Shorts #GK #Quiz",
+ "description": "सबसे कठोर प्राकृतिक पदार्थ कौन सा है?\n\nA. लोहा\nB. क्वार्ट्ज़\nC. हीरा\nD. ग्रेनाइट\n\nउत्तर: C. हीरा\nहीरा कार्बन परमाणुओं की कठोर क्रिस्टल संरचना से बना होता है।\n\nरोज़ नया GK क्विज़ - सब्सक्राइब करें और कमेंट में अपना स्कोर बताएं!\n📲 Roz free GK quiz Telegram par: https://t.me/jatixquiz\n\n#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots",
+ "tags": [
+  "gk in hindi",
+  "hindi gk",
+  "hindi quiz",
+  "gk quiz hindi",
+  "सामान्य ज्ञान",
+  "रोज़ GK",
+  "gk shorts",
+  "competitive exam gk",
+  "ssc gk hindi",
+  "upsc gk",
+  "current affairs hindi",
+  "india gk",
+  "quiz shorts",
+  "facts hindi",
+  "JatinBots",
+  "slot170"
+ ],
+ "lang": "hi",
+ "video": "out/hi/video_hi.mp4",
+ "question": {
+  "q": {
+   "en": "What is the hardest natural substance?",
+   "hi": "सबसे कठोर प्राकृतिक पदार्थ कौन सा है?"
+  },
+  "opts": {
+   "en": [
+    "Iron",
+    "Quartz",
+    "Diamond",
+    "Granite"
+   ],
+   "hi": [
+    "लोहा",
+    "क्वार्ट्ज़",
+    "हीरा",
+    "ग्रेनाइट"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Diamond is made of carbon atoms in a rigid crystal structure.",
+   "hi": "हीरा कार्बन परमाणुओं की कठोर क्रिस्टल संरचना से बना होता है।"
+  }
+ }
+}
