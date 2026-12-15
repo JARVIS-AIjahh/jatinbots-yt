@@ -1,0 +1,49 @@
+{
+ "title": "क्विज़: किस ग्रह को लाल ग्रह कहा जाता है? | रोज़ GK Challenge #Shorts #GK #Quiz",
+ "description": "किस ग्रह को लाल ग्रह कहा जाता है?\n\nA. शुक्र\nB. मंगल\nC. बृहस्पति\nD. बुध\n\nउत्तर: B. मंगल\nमंगल की सतह पर आयरन ऑक्साइड होने से वह लाल दिखता है।\n\nरोज़ नया GK क्विज़ - सब्सक्राइब करें और कमेंट में अपना स्कोर बताएं!\n📲 Roz free GK quiz Telegram par: https://t.me/jatixquiz\n\n#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots",
+ "tags": [
+  "gk in hindi",
+  "hindi gk",
+  "hindi quiz",
+  "gk quiz hindi",
+  "सामान्य ज्ञान",
+  "रोज़ GK",
+  "gk shorts",
+  "competitive exam gk",
+  "ssc gk hindi",
+  "upsc gk",
+  "current affairs hindi",
+  "india gk",
+  "quiz shorts",
+  "facts hindi",
+  "JatinBots",
+  "slot172"
+ ],
+ "lang": "hi",
+ "video": "out/hi/video_hi.mp4",
+ "question": {
+  "q": {
+   "en": "Which planet is known as the Red Planet?",
+   "hi": "किस ग्रह को लाल ग्रह कहा जाता है?"
+  },
+  "opts": {
+   "en": [
+    "Venus",
+    "Mars",
+    "Jupiter",
+    "Mercury"
+   ],
+   "hi": [
+    "शुक्र",
+    "मंगल",
+    "बृहस्पति",
+    "बुध"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "Mars looks red because of iron oxide on its surface.",
+   "hi": "मंगल की सतह पर आयरन ऑक्साइड होने से वह लाल दिखता है।"
+  }
+ }
+}
