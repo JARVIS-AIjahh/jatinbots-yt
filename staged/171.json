@@ -1,0 +1,49 @@
+{
+ "title": "क्विज़: ऑस्ट्रेलिया की राजधानी क्या है? | रोज़ GK Challenge #Shorts #GK #Quiz",
+ "description": "ऑस्ट्रेलिया की राजधानी क्या है?\n\nA. सिडनी\nB. मेलबर्न\nC. कैनबरा\nD. पर्थ\n\nउत्तर: C. कैनबरा\nसिडनी और मेलबर्न के बीच समझौते के तौर पर कैनबरा को चुना गया था।\n\nरोज़ नया GK क्विज़ - सब्सक्राइब करें और कमेंट में अपना स्कोर बताएं!\n📲 Roz free GK quiz Telegram par: https://t.me/jatixquiz\n\n#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots",
+ "tags": [
+  "gk in hindi",
+  "hindi gk",
+  "hindi quiz",
+  "gk quiz hindi",
+  "सामान्य ज्ञान",
+  "रोज़ GK",
+  "gk shorts",
+  "competitive exam gk",
+  "ssc gk hindi",
+  "upsc gk",
+  "current affairs hindi",
+  "india gk",
+  "quiz shorts",
+  "facts hindi",
+  "JatinBots",
+  "slot171"
+ ],
+ "lang": "hi",
+ "video": "out/hi/video_hi.mp4",
+ "question": {
+  "q": {
+   "en": "What is the capital of Australia?",
+   "hi": "ऑस्ट्रेलिया की राजधानी क्या है?"
+  },
+  "opts": {
+   "en": [
+    "Sydney",
+    "Melbourne",
+    "Canberra",
+    "Perth"
+   ],
+   "hi": [
+    "सिडनी",
+    "मेलबर्न",
+    "कैनबरा",
+    "पर्थ"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "Canberra was chosen as a compromise between Sydney and Melbourne.",
+   "hi": "सिडनी और मेलबर्न के बीच समझौते के तौर पर कैनबरा को चुना गया था।"
+  }
+ }
+}
