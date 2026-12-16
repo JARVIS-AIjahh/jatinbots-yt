@@ -1,0 +1,49 @@
+{
+ "title": "क्विज़: भारत में कितने राज्य हैं? | रोज़ GK Challenge #Shorts #GK #Quiz",
+ "description": "भारत में कितने राज्य हैं?\n\nA. 26\nB. 28\nC. 29\nD. 30\n\nउत्तर: B. 28\nभारत में 28 राज्य और 8 केंद्र शासित प्रदेश हैं।\n\nरोज़ नया GK क्विज़ - सब्सक्राइब करें और कमेंट में अपना स्कोर बताएं!\n📲 Roz free GK quiz Telegram par: https://t.me/jatixquiz\n\n#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots",
+ "tags": [
+  "gk in hindi",
+  "hindi gk",
+  "hindi quiz",
+  "gk quiz hindi",
+  "सामान्य ज्ञान",
+  "रोज़ GK",
+  "gk shorts",
+  "competitive exam gk",
+  "ssc gk hindi",
+  "upsc gk",
+  "current affairs hindi",
+  "india gk",
+  "quiz shorts",
+  "facts hindi",
+  "JatinBots",
+  "slot175"
+ ],
+ "lang": "hi",
+ "video": "out/hi/video_hi.mp4",
+ "question": {
+  "q": {
+   "en": "How many states are there in India?",
+   "hi": "भारत में कितने राज्य हैं?"
+  },
+  "opts": {
+   "en": [
+    "26",
+    "28",
+    "29",
+    "30"
+   ],
+   "hi": [
+    "26",
+    "28",
+    "29",
+    "30"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "India has 28 states and 8 union territories.",
+   "hi": "भारत में 28 राज्य और 8 केंद्र शासित प्रदेश हैं।"
+  }
+ }
+}
