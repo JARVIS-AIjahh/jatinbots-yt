@@ -1,0 +1,49 @@
+{
+ "title": "क्विज़: यमुना किस नदी की प्रमुख सहायक नदी है? | रोज़ GK Challenge #Shorts #GK #Quiz",
+ "description": "यमुना किस नदी की प्रमुख सहायक नदी है?\n\nA. यमुना\nB. गोदावरी\nC. ब्रह्मपुत्र\nD. गंगा\n\nउत्तर: D. गंगा\nयमुना गंगा की प्रमुख सहायक नदियों में से एक है।\n\nरोज़ नया GK क्विज़ - सब्सक्राइब करें और कमेंट में अपना स्कोर बताएं!\n📲 Roz free GK quiz Telegram par: https://t.me/jatixquiz\n\n#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots",
+ "tags": [
+  "gk in hindi",
+  "hindi gk",
+  "hindi quiz",
+  "gk quiz hindi",
+  "सामान्य ज्ञान",
+  "रोज़ GK",
+  "gk shorts",
+  "competitive exam gk",
+  "ssc gk hindi",
+  "upsc gk",
+  "current affairs hindi",
+  "india gk",
+  "quiz shorts",
+  "facts hindi",
+  "JatinBots",
+  "slot174"
+ ],
+ "lang": "hi",
+ "video": "out/hi/video_hi.mp4",
+ "question": {
+  "q": {
+   "en": "Of which river is the Yamuna a major tributary?",
+   "hi": "यमुना किस नदी की प्रमुख सहायक नदी है?"
+  },
+  "opts": {
+   "en": [
+    "Yamuna",
+    "Godavari",
+    "Brahmaputra",
+    "Ganga"
+   ],
+   "hi": [
+    "यमुना",
+    "गोदावरी",
+    "ब्रह्मपुत्र",
+    "गंगा"
+   ]
+  },
+  "correct": 3,
+  "fact": {
+   "en": "The Yamuna is one of the major tributaries of the Ganga.",
+   "hi": "यमुना गंगा की प्रमुख सहायक नदियों में से एक है।"
+  }
+ }
+}
