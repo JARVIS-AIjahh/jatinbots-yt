@@ -32,6 +32,8 @@ def run(*cmd):
 
 run("python3", "slot_state.py", "mark_uploaded", a.video_id, str(a.slot))
 run("python3", "post_telegram.py", "--slot", str(a.slot))
+# Mark the post in slot_state so the API publish path can never post this slot again.
+run("python3", "slot_state.py", "mark_posted", str(a.slot))
 # out/ is gitignored, so only the tracked state files are committed here.
 run("git", "add", "slot_state.json", "reveal_pending.json")
 subprocess.run(["git", "commit", "-qm", f"slot {a.slot} studio upload, quiz posted"], check=False)

@@ -1,0 +1,37 @@
+name: publish-due
+# Publishes each slot at its computed target through the YouTube API, posts the quiz to
+# @jatixquiz, and posts any due answer reveal. This makes the API path self-contained:
+# a cron-first upload can no longer sit Private without its Telegram post and reveal.
+# Every action is idempotent against slot_state.json (published_at / tg_posted), so this
+# can never post the same slot twice, and the agent path stays as the fallback.
+on:
+  schedule:
+    # every 10 min, 08:30-21:20 IST; targets run 08:45-21:15
+    - cron: "*/10 3-15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-due
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - name: Publish due slots, post quiz, post due reveal
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        run: python3 publish_due.py
+      - name: Commit state
+        run: |
+          git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
+          git add slot_state.json reveal_pending.json 2>/dev/null || true
+          git commit -qm "publish-due state" || true
+          git pull --rebase -q || true
+          git push -q || true

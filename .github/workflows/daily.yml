@@ -248,8 +248,11 @@ jobs:
         run: |
           VID=$(python3 -c "import glob,json; ids=[json.load(open(f)).get('video_id') for f in glob.glob('out/*/seo.json')]; print(next((i for i in ids if i), ''))")
           python slot_state.py mark_uploaded "$VID" "${{ steps.intended.outputs.slot }}"
+          # Keep the slot's metadata in the repo so the publish-due job can post its quiz
+          # from a separate run (out/ is gitignored).
+          mkdir -p staged && cp "out/${{ steps.intended.outputs.slot }}/seo.json" "staged/${{ steps.intended.outputs.slot }}.json" 2>/dev/null || true
           git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
-          git add slot_state.json
+          git add slot_state.json staged
           git commit -qm "slot uploaded" || true
           git pull --rebase -q || true
           git push -q || true
