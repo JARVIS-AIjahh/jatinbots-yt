@@ -1,8 +1,9 @@
 name: publish-due
-# Posts the quiz for a slot once its video is Public, and posts any due answer reveal.
-# Publishing itself stays in the browser: the YouTube token is upload-scope only and a
-# privacy change returns 403, so this job never advertises a Private link and never
-# depends on being able to flip visibility.
+# Read-only towards Telegram: it records in pending_repairs.json any slot that is Public
+# without its quiz post, and any reveal overdue by more than 20 minutes. The agent path is
+# the single sender for both, so two paths can never post the same message. Publishing
+# itself stays in the browser: the YouTube token is upload-scope only (403 on a privacy
+# change).
 # Every action is idempotent against slot_state.json (published_at / tg_posted), so this
 # can never post the same slot twice, and the agent path stays as the fallback.
 on:
@@ -32,7 +33,7 @@ jobs:
       - name: Commit state
         run: |
           git config user.email "agent@jatinbots.local"; git config user.name "JatinBots Agent"
-          git add slot_state.json reveal_pending.json 2>/dev/null || true
+          git add slot_state.json reveal_pending.json pending_repairs.json 2>/dev/null || true
           git commit -qm "publish-due state" || true
           git pull --rebase -q || true
           git push -q || true

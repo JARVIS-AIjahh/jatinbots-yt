@@ -1,8 +1,13 @@
-# Makes sure every uploaded slot gets its Telegram quiz and every due reveal goes out, so a
-# cron-first upload can never sit without them. The YouTube token is upload-scope only: a
-# privacy change comes back 403, so PUBLISHING stays in the browser (the agent path). This
-# job therefore only posts the quiz once the video is already public, and never advertises a
-# Private link.
+# Watches for slots that are Public but whose Telegram quiz never went out, and for reveals
+# sitting past their due time, and records them in pending_repairs.json.
+#
+# This job is READ-ONLY towards Telegram by design: the agent path (studio_stage.py for the
+# quiz, reveal_telegram.py for the reveal) is the single sender, so two paths can never post
+# the same message. The agent's reliability wake reads pending_repairs.json and does the
+# repair itself.
+#
+# The YouTube token is upload-scope only: a privacy change comes back 403, so PUBLISHING is
+# done in the browser by the agent path.
 #
 # Runs from .github/workflows/publish.yml every 10 minutes in the IST daytime window.
 # Every action is idempotent against slot_state.json:
@@ -98,6 +103,7 @@ def main():
     day = (now.date() - START).days
     st = load()
     changed = False
+    repairs = []
 
     for slot, target in targets(day):
         e = st.get(str(slot), {})
@@ -122,31 +128,39 @@ def main():
 
         if not e.get("tg_posted") and e.get("stage") == "uploaded":
             if not public:
-                print(f"slot {slot}: not public yet, holding the quiz post")
                 continue
-            if seo_for(slot) is None:
-                print(f"slot {slot}: no metadata, cannot post the quiz")
-                continue
-            print(f"slot {slot}: posting the quiz")
-            if dry:
-                continue
-            r = subprocess.run([sys.executable, "post_telegram.py", "--slot", str(slot)],
-                               env=dict(os.environ), capture_output=True, text=True)
-            print("  " + (r.stdout or "").strip().replace("\n", "\n  "))
-            if "posted quiz" in (r.stdout or "") and os.path.exists("reveal_pending.json"):
-                e["tg_posted"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                e["stage"] = "posted"
-                e["posted_at"] = e["tg_posted"]
-                e.pop("repair", None)
-                e.pop("repair_at", None)
-                changed = True
+            repairs.append(dict(slot=slot, video_id=vid, reason="quiz_not_posted"))
 
-    if os.path.exists("reveal_pending.json") and not dry:
-        print("reveal pending: running reveal_telegram.py")
-        r = subprocess.run([sys.executable, "reveal_telegram.py"], env=dict(os.environ), capture_output=True, text=True)
-        print("  " + (r.stdout or "").strip().replace("\n", "\n  "))
-        if not os.path.exists("reveal_pending.json"):
-            changed = True
+    if os.path.exists("reveal_pending.json"):
+        try:
+            p = json.load(open("reveal_pending.json"))
+            due = datetime.datetime.fromisoformat(p["due"])
+            # Give the agent reveal wake its 2-minute grace before calling this overdue.
+            if datetime.datetime.now(datetime.timezone.utc) >= due + datetime.timedelta(minutes=20):
+                repairs.append(dict(slot=None, video_id=(p.get("link") or "").rstrip("/").split("/")[-1],
+                                    reason="reveal_due", due=p["due"]))
+        except Exception as ex:
+            print("reveal_pending.json unreadable:", ex)
+
+    # Merge into the existing marker file so a repair stays listed until the agent clears it.
+    path = "pending_repairs.json"
+    existing = []
+    if os.path.exists(path):
+        try:
+            existing = json.load(open(path))
+        except Exception:
+            existing = []
+    merged = {json.dumps(x, sort_keys=True, ensure_ascii=False): x for x in existing}
+    for r in repairs:
+        key = json.dumps(r, sort_keys=True, ensure_ascii=False)
+        if key not in merged:
+            r["first_seen"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            merged[json.dumps(r, sort_keys=True, ensure_ascii=False)] = r
+    out = list(merged.values())
+    if out != existing and not dry:
+        json.dump(out, open(path, "w"), ensure_ascii=False, indent=1)
+        changed = True
+        print(f"pending_repairs.json: {len(out)} entr(y/ies)")
 
     if changed:
         save(st)
