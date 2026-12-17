@@ -1,5 +1,8 @@
-# Publishes due slots through the YouTube API and posts their quiz, so a cron-first
-# upload can never sit Private without its Telegram post and reveal.
+# Makes sure every uploaded slot gets its Telegram quiz and every due reveal goes out, so a
+# cron-first upload can never sit without them. The YouTube token is upload-scope only: a
+# privacy change comes back 403, so PUBLISHING stays in the browser (the agent path). This
+# job therefore only posts the quiz once the video is already public, and never advertises a
+# Private link.
 #
 # Runs from .github/workflows/publish.yml every 10 minutes in the IST daytime window.
 # Every action is idempotent against slot_state.json:
@@ -108,31 +111,19 @@ def main():
             print(f"slot {slot} ({vid}): HARD excluded, never publishing")
             continue
 
-        if not e.get("published_at"):
-            if is_public(vid):
-                print(f"slot {slot} ({vid}): already Public")
-            else:
-                print(f"slot {slot} ({vid}): publishing now (target {target:%H:%M})")
-                if dry:
-                    continue
-                if not make_public(vid, token()):
-                    continue
-                ok = False
-                for _ in range(6):
-                    if is_public(vid):
-                        ok = True
-                        break
-                    time.sleep(5)
-                if not ok:
-                    print(f"slot {slot} ({vid}): API said ok but oembed still not public; leaving published_at unset")
-                    continue
-                print(f"slot {slot} ({vid}): oembed confirms Public")
-            if not dry:
-                e["published_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                e["published_by"] = "api"
-                changed = True
+        public = is_public(vid)
+        if not public and not e.get("published_at"):
+            print(f"slot {slot} ({vid}): due {target:%H:%M} but still Private; publishing needs the browser (agent path)")
+            continue
+        if public and not e.get("published_at") and not dry:
+            e["published_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            e["published_by"] = "observed"
+            changed = True
 
         if not e.get("tg_posted") and e.get("stage") == "uploaded":
+            if not public:
+                print(f"slot {slot}: not public yet, holding the quiz post")
+                continue
             if seo_for(slot) is None:
                 print(f"slot {slot}: no metadata, cannot post the quiz")
                 continue

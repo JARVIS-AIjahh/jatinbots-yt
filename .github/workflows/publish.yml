@@ -1,7 +1,8 @@
 name: publish-due
-# Publishes each slot at its computed target through the YouTube API, posts the quiz to
-# @jatixquiz, and posts any due answer reveal. This makes the API path self-contained:
-# a cron-first upload can no longer sit Private without its Telegram post and reveal.
+# Posts the quiz for a slot once its video is Public, and posts any due answer reveal.
+# Publishing itself stays in the browser: the YouTube token is upload-scope only and a
+# privacy change returns 403, so this job never advertises a Private link and never
+# depends on being able to flip visibility.
 # Every action is idempotent against slot_state.json (published_at / tg_posted), so this
 # can never post the same slot twice, and the agent path stays as the fallback.
 on:
