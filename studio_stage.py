@@ -31,9 +31,16 @@ def run(*cmd):
     subprocess.run(cmd, check=True)
 
 run("python3", "slot_state.py", "mark_uploaded", a.video_id, str(a.slot))
-run("python3", "post_telegram.py", "--slot", str(a.slot))
-# Mark the post in slot_state so the API publish path can never post this slot again.
-run("python3", "slot_state.py", "mark_posted", str(a.slot))
+# One post per slot, whichever path gets there first: the API publish path and this
+# Studio path both record tg_posted, so neither can post the same quiz twice.
+_state = json.load(open("slot_state.json"))
+_sl = _state["slots"] if isinstance(_state, dict) and "slots" in _state else _state
+if _sl.get(str(a.slot), {}).get("tg_posted") or _sl.get(str(a.slot), {}).get("stage") == "posted":
+    print(f"slot {a.slot} quiz already posted; skipping the Telegram post")
+else:
+    run("python3", "post_telegram.py", "--slot", str(a.slot))
+    # Mark the post in slot_state so the API publish path can never post this slot again.
+    run("python3", "slot_state.py", "mark_posted", str(a.slot))
 # out/ is gitignored, so only the tracked state files are committed here.
 run("git", "add", "slot_state.json", "reveal_pending.json")
 subprocess.run(["git", "commit", "-qm", f"slot {a.slot} studio upload, quiz posted"], check=False)
