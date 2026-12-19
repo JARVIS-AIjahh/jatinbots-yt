@@ -1,0 +1,49 @@
+{
+ "title": "क्विज़: लीप वर्ष में कितने दिन होते हैं? | रोज़ GK Challenge #Shorts #GK #Quiz",
+ "description": "लीप वर्ष में कितने दिन होते हैं?\n\nA. 364\nB. 365\nC. 366\nD. 367\n\nउत्तर: C. 366\nलीप वर्ष में 29 फरवरी जुड़ती है, इसलिए 366 दिन होते हैं।\n\nरोज़ नया GK क्विज़ - सब्सक्राइब करें और कमेंट में अपना स्कोर बताएं!\n📲 Roz free GK quiz Telegram par: https://t.me/jatixquiz\n\n#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots",
+ "tags": [
+  "gk in hindi",
+  "hindi gk",
+  "hindi quiz",
+  "gk quiz hindi",
+  "सामान्य ज्ञान",
+  "रोज़ GK",
+  "gk shorts",
+  "competitive exam gk",
+  "ssc gk hindi",
+  "upsc gk",
+  "current affairs hindi",
+  "india gk",
+  "quiz shorts",
+  "facts hindi",
+  "JatinBots",
+  "slot184"
+ ],
+ "lang": "hi",
+ "video": "out/hi/video_hi.mp4",
+ "question": {
+  "q": {
+   "en": "How many days are there in a leap year?",
+   "hi": "लीप वर्ष में कितने दिन होते हैं?"
+  },
+  "opts": {
+   "en": [
+    "364",
+    "365",
+    "366",
+    "367"
+   ],
+   "hi": [
+    "364",
+    "365",
+    "366",
+    "367"
+   ]
+  },
+  "correct": 2,
+  "fact": {
+   "en": "A leap year adds 29 February, so it has 366 days.",
+   "hi": "लीप वर्ष में 29 फरवरी जुड़ती है, इसलिए 366 दिन होते हैं।"
+  }
+ }
+}
