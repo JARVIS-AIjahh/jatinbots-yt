@@ -1,0 +1,49 @@
+{
+ "title": "क्विज़: कमल किस प्रकार का पौधा है? | रोज़ GK Challenge #Shorts #GK #Quiz",
+ "description": "कमल किस प्रकार का पौधा है?\n\nA. मरुस्थलीय पौधा\nB. जलीय पौधा\nC. परजीवी पौधा\nD. कीटभक्षी पौधा\n\nउत्तर: B. जलीय पौधा\nकमल पानी में उगता है और इसकी जड़ें कीचड़ में रहती हैं, इसलिए यह जलीय पौधा है।\n\nरोज़ नया GK क्विज़ - सब्सक्राइब करें और कमेंट में अपना स्कोर बताएं!\n📲 Roz free GK quiz Telegram par: https://t.me/jatixquiz\n\n#Shorts #GK #Quiz #GKinHindi #HindiGK #सामान्यज्ञान #DailyGK #CompetitiveExams #UPSC #SSC #CurrentAffairs #Facts #JatinBots",
+ "tags": [
+  "gk in hindi",
+  "hindi gk",
+  "hindi quiz",
+  "gk quiz hindi",
+  "सामान्य ज्ञान",
+  "रोज़ GK",
+  "gk shorts",
+  "competitive exam gk",
+  "ssc gk hindi",
+  "upsc gk",
+  "current affairs hindi",
+  "india gk",
+  "quiz shorts",
+  "facts hindi",
+  "JatinBots",
+  "slot183"
+ ],
+ "lang": "hi",
+ "video": "out/hi/video_hi.mp4",
+ "question": {
+  "q": {
+   "en": "What kind of plant is the lotus?",
+   "hi": "कमल किस प्रकार का पौधा है?"
+  },
+  "opts": {
+   "en": [
+    "Desert plant",
+    "Aquatic plant",
+    "Parasitic plant",
+    "Insectivorous plant"
+   ],
+   "hi": [
+    "मरुस्थलीय पौधा",
+    "जलीय पौधा",
+    "परजीवी पौधा",
+    "कीटभक्षी पौधा"
+   ]
+  },
+  "correct": 1,
+  "fact": {
+   "en": "The lotus grows in water, with its roots in the mud, so it is an aquatic plant.",
+   "hi": "कमल पानी में उगता है और इसकी जड़ें कीचड़ में रहती हैं, इसलिए यह जलीय पौधा है।"
+  }
+ }
+}
